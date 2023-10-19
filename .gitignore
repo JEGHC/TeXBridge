@@ -1,0 +1,3 @@
+templates/*.aux
+templates/*.log
+templates/*.synctex.gz
