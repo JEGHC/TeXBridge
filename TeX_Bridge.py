@@ -94,16 +94,28 @@ class TeXBridge:
     def parse_complex(self, placeholder: str, complex_constructor, complex_dict: dict, buffer: str | None = None) -> str:
         pass
 
-    def save_buffer(self, tex_file_name: str = "./temp/TeXBridge/buffer.tex") -> None:
-        pass
+    def save_buffer(self, tex_file_name: str | None = None) -> None:
+        # Default saving to temp_folder/buffer.tex
+        if tex_file_name is None:
+            tex_file_name = self.temp_folder + "buffer.tex"
 
-    def get_buffer_as_string(self) -> str:
+        print("Info: Saving to", tex_file_name)
+
+        # Write buffer to file
+        with open(tex_file_name, "w") as buffer_file:
+            buffer_file.write(self.document_buffer)
         pass
 
     def compile(self, output_file: str, tex_command: str, tex_path: str) -> None:
+        # Save buffer to file
+        # Compile file using LaTeX, saving to output_file
         pass
 
 if __name__ == "__main__":
     testBridge = TeXBridge()
+    testBridge.add_template("header.tex")
+    testBridge.add_template("titlePage.tex")
     testBridge.add_template("datasetGeneral.tex",{"Section_Title": "Hello World"})
-    print(testBridge.document_buffer)
+    testBridge.add_template("datasetSubmission.tex")
+    testBridge.add_template("footer.tex")
+    testBridge.save_buffer()
