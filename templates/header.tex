@@ -1,0 +1,45 @@
+% ==== header.tex ============================================================================================
+
+%%% Document Config
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[top = 3.5cm, bottom = 3.5cm]{geometry} % Document border settings
+
+\usepackage{booktabs} % Enhances the quality of tables
+\usepackage[font=small,labelfont=bf]{caption} % Caption font size and bold control.
+
+\usepackage{datetime} % To get compile time
+
+\usepackage{pgfplots}
+\usepgfplotslibrary{colorbrewer}
+%\pgfplotsset{compat=1.17}
+\pgfplotsset{
+	colormap/PuBu-9
+}
+
+\usepackage{fancyhdr} % Supports the custom header and footers used
+
+% Tweak willingness to hyphenate
+\tolerance=1
+\emergencystretch=\maxdimen
+\hyphenpenalty=10000
+\hbadness=10000
+
+% == Header
+\fancyhead[R]{\leftmark}
+\fancyhead[C]{}
+\fancyhead[L]{EE40098 Automated Feedback}
+
+\fancyfoot[R]{University of Bath}
+\fancyfoot[C]{\thepage}
+\fancyfoot[L]{Dr J. E. G-H-Cater}
+
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlength{\headheight}{14.5pt}
+
+% Enable the headers
+\pagestyle{fancy}
+
+%%% Document
+\begin{document}

@@ -1,0 +1,43 @@
+% ==== datasetGeneral.tex ====================================================================================
+% Variables:
+%   - Section_Title: Title for the section, e.g. "Dataset 2".
+%   - Section_Label: Label used for all images and plots in this section, e.g. "Ds2"
+
+\section{<Section_Title>} \label{<Section_Label>}
+
+\subsection{General Data Properties}
+
+% -- Need to replace this with a key:value table insert! --
+\begin{table} [h]
+\caption{Properties of the provided dataset for reference.}
+\label{tb:<Section_Label>_Provided_Properties}
+\centering
+\begin{tabular}{lc} 
+    \toprule
+    \textbf{Property}       & \textbf{Value}    \\
+    \midrule
+    SNR (Approx.)           & 60 dB             \\
+    \# of Classes           &  5                \\
+    Classification Status   & Unlabelled        \\
+    Sampling Rate           & 25 kHz            \\
+    \bottomrule
+\end{tabular}
+\end{table}
+
+% -- Need to replace this with a dictionary list table insert! --
+\begin{table} [h]
+\caption{
+    Submitted data properties for reference. As outlined in the coursework specification, this should include an Index and Class vector. 
+    If you have labelled every identified pulse, you should expect the number of class entries to match the number of index entries in your submission data.
+}
+\label{tb:<Section_Label>_Submitted_Properties}
+\centering
+\begin{tabular}{ccc} 
+    \toprule
+    \textbf{Name} & \textbf{Data Type} & \textbf{Data Shape} \\
+    \midrule
+    Index        & \textless class `numpy.ndarray'\textgreater     & [1, 2753] \\
+    Class        & \textless class `numpy.ndarray'\textgreater     & [1, 2753] \\
+    \bottomrule
+\end{tabular}
+\end{table}
