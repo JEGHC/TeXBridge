@@ -167,9 +167,30 @@ class TeXBridge:
         return
     
 
-    def compile(self, output_file: str, tex_command: str, tex_path: str) -> None:
+    def compile(self, output_file: str | None = None) -> None:
+        # Default saving to temp_folder/output.pdf
+        if output_file is None:
+            output_file = self.temp_folder + "output.pdf"
+
         # Save buffer to file
+        input_file = self.temp_folder + "buffer.tex"
+        self.save_buffer(input_file)
+        
+        # Break output_file into folder path and file name
+        output_filename = Path(output_file).stem
+        output_path = Path(output_file).parents[0]
+        
+        # Create output folder tree if needed
+        if not Path(output_path).exists():
+            self.cache_log_msg("Info: Creating folder for output at", output_path)
+            os.makedirs(output_path.as_posix())
+
         # Compile file using LaTeX, saving to output_file
+        # Command of form: pdflatex [self.temp_folder + "buffer.tex"] -output-directory=[output_dir] -job-name=[output_file_name] -interaction=batchmode
+        command: str = "pdflatex " + input_file + " -output-directory=" + output_path.as_posix() + " -job-name=" + output_filename + " -interaction=batchmode"
+        self.cache_log_msg("Info: Compiling PDF using following command:\n      >>>", command)
+        os.system(command)
+        self.cache_log_msg("Info:", output_filename + ".pdf", "should be located at", output_path.as_posix())
         return
 
 
@@ -180,4 +201,6 @@ if __name__ == "__main__":
     testBridge.add_template("datasetGeneral.tex",{"Section_Title": "Hello World"})
     testBridge.add_template("datasetSubmission.tex")
     testBridge.add_template("footer.tex")
-    testBridge.save_buffer()
+    # Compile final PDF
+    testBridge.compile()
+
