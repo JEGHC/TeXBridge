@@ -7,116 +7,118 @@
 <<Submission_Index_Performance_Table>>
 
 % -- Need to replace this with a confusion matrix insert! --
-\begin{figure}
-\centering
-\begin{tikzpicture}
-    \begin{axis}[
-        xlabel=Predicted Class,
-        ylabel=Actual Class,
-        xticklabels={1, 2, 3, 4, 5},        % changed
-        xtick={0,...,4},                    % changed
-        xtick pos=right,
-        xlabel near ticks,
-        yticklabels={1, 2, 3, 4, 5},        % changed
-        ytick={0,...,4},                    % changed
-        ytick pos=left,
-        tick align=outside,
-        enlargelimits=false,    
-        nodes near coords={\pgfmathprintnumber\pgfplotspointmeta\,},
-        % ---------------------------------------------------------------------
-        % show `nodes near coords' but adapt the style so that values
-        % above a threshold get another style
-        % (adapted from <http://tex.stackexchange.com/a/141006/95441>)
-        % #1: the THRESHOLD after which we switch to a special display.
-        nodes near coords black white/.style={
-            % define the style of the nodes with "small" values
-            small value/.style={
-                font=\footnotesize,
-                yshift=-7pt,
-                text=black,
-            },
-            % define the style of the nodes with "large" values
-            large value/.style={
-                font=\footnotesize,
-                yshift=-7pt,
-                text=white,
-            },
-            every node near coord/.style={
-                check for value/.code={
-                    \pgfmathfloatifflags{\pgfplotspointmeta}{-1}{
-                        % If meta=-1, make the node a coordinate
-                        % (which doesn't have text)
-                        \pgfkeys{/tikz/coordinate}
-                    }{
-                        \begingroup
-                            % this group is merely to switch to FPU locally.
-                            \pgfkeys{/pgf/fpu}
-                            \pgfmathparse{\pgfplotspointmeta<#1}
-                            \global\let\result=\pgfmathresult
-                        \endgroup
-                        %
-                        \pgfmathfloatcreate{1}{1.0}{0}
-                        \let\ONE=\pgfmathresult
-                        \ifx\result\ONE
-                            % our condition 'y < #1' is met.
-                            \pgfkeysalso{/pgfplots/small value}
-                        \else
-                            % ok, proceed as usual.
-                            \pgfkeysalso{/pgfplots/large value}
-                        \fi
-                    }
-                },
-                check for value,
-            },
-        },
-        % asign a value to the new style which is the threshold at which
-        % the two style `small value' or `large value' are used
-        nodes near coords black white=413/2,    % changed
-        % Note this should be max/2
-        % -----------------------------------------------------------------
-    ]
-        \addplot[
-            matrix plot,
-            mesh/cols=5,                     % changed
-            point meta=explicit,draw=gray
-        ] table [meta=C] {
-            x y C
-            0 0 111
-            1 0 349
-            2 0 5
-            3 0 2
-            4 0 11
+% \begin{figure}
+% \centering
+% \begin{tikzpicture}
+%     \begin{axis}[
+%         xlabel=Predicted Class,
+%         ylabel=Actual Class,
+%         xticklabels={1, 2, 3, 4, 5},        % changed
+%         xtick={0,...,4},                    % changed
+%         xtick pos=right,
+%         xlabel near ticks,
+%         yticklabels={1, 2, 3, 4, 5},        % changed
+%         ytick={0,...,4},                    % changed
+%         ytick pos=left,
+%         tick align=outside,
+%         enlargelimits=false,    
+%         nodes near coords={\pgfmathprintnumber\pgfplotspointmeta\,},
+%         % ---------------------------------------------------------------------
+%         % show `nodes near coords' but adapt the style so that values
+%         % above a threshold get another style
+%         % (adapted from <http://tex.stackexchange.com/a/141006/95441>)
+%         % #1: the THRESHOLD after which we switch to a special display.
+%         nodes near coords black white/.style={
+%             % define the style of the nodes with "small" values
+%             small value/.style={
+%                 font=\footnotesize,
+%                 yshift=-7pt,
+%                 text=black,
+%             },
+%             % define the style of the nodes with "large" values
+%             large value/.style={
+%                 font=\footnotesize,
+%                 yshift=-7pt,
+%                 text=white,
+%             },
+%             every node near coord/.style={
+%                 check for value/.code={
+%                     \pgfmathfloatifflags{\pgfplotspointmeta}{-1}{
+%                         % If meta=-1, make the node a coordinate
+%                         % (which doesn't have text)
+%                         \pgfkeys{/tikz/coordinate}
+%                     }{
+%                         \begingroup
+%                             % this group is merely to switch to FPU locally.
+%                             \pgfkeys{/pgf/fpu}
+%                             \pgfmathparse{\pgfplotspointmeta<#1}
+%                             \global\let\result=\pgfmathresult
+%                         \endgroup
+%                         %
+%                         \pgfmathfloatcreate{1}{1.0}{0}
+%                         \let\ONE=\pgfmathresult
+%                         \ifx\result\ONE
+%                             % our condition 'y < #1' is met.
+%                             \pgfkeysalso{/pgfplots/small value}
+%                         \else
+%                             % ok, proceed as usual.
+%                             \pgfkeysalso{/pgfplots/large value}
+%                         \fi
+%                     }
+%                 },
+%                 check for value,
+%             },
+%         },
+%         % asign a value to the new style which is the threshold at which
+%         % the two style `small value' or `large value' are used
+%         nodes near coords black white=413/2,    % changed
+%         % Note this should be max/2
+%         % -----------------------------------------------------------------
+%     ]
+%         \addplot[
+%             matrix plot,
+%             mesh/cols=5,                     % changed
+%             point meta=explicit,draw=gray
+%         ] table [meta=C] {
+%             x y C
+%             0 0 111
+%             1 0 349
+%             2 0 5
+%             3 0 2
+%             4 0 11
             
-            0 1 58
-            1 1 413
-            2 1 0
-            3 1 2
-            4 1 7
+%             0 1 58
+%             1 1 413
+%             2 1 0
+%             3 1 2
+%             4 1 7
             
-            0 2 4
-            1 2 9
-            2 2 286
-            3 2 130
-            4 2 3
+%             0 2 4
+%             1 2 9
+%             2 2 286
+%             3 2 130
+%             4 2 3
     
-            0 3 6
-            1 3 7
-            2 3 163
-            3 3 287
-            4 3 3
+%             0 3 6
+%             1 3 7
+%             2 3 163
+%             3 3 287
+%             4 3 3
     
-            0 4 37
-            1 4 10
-            2 4 43
-            3 4 135
-            4 4 240
+%             0 4 37
+%             1 4 10
+%             2 4 43
+%             3 4 135
+%             4 4 240
             
-        };
-    \end{axis}
-\end{tikzpicture}
-\caption{
-    Confusion matrix for the dataset 2 submission file. A good result should have most values sitting along the lead diagonal. 
-    The raw count has been used here instead of percentage to provide you with additional insight.
-}
-\label{fig:<Section_Label>_Confusion_Matrix}
-\end{figure}
+%         };
+%     \end{axis}
+% \end{tikzpicture}
+% \caption{
+%     Confusion matrix for the dataset 2 submission file. A good result should have most values sitting along the lead diagonal. 
+%     The raw count has been used here instead of percentage to provide you with additional insight.
+% }
+% \label{fig:<Section_Label>_Confusion_Matrix}
+% \end{figure}
+
+<<Confusion_Matrix>>

@@ -36,23 +36,23 @@ class TeXBridgePathError(Exception):
 
 # === Complex Element Generators ===============================================================================================
 
-class GeneralTableProperties(TypedDict):
+class GeneralElementProperties(TypedDict):
     caption: str
-    table_id: str
+    element_id: str
 
 # --- Key Value Table Generator ------------------------------------------------------------------------------------------------
 
 class KeyValueTableDict(TypedDict):
     key_label: str
     value_label: str
-    table_properties: GeneralTableProperties
+    table_properties: GeneralElementProperties
     table_data: dict
 
 def Complex_Key_Value_Table(key_value_table_dict: KeyValueTableDict) -> str:
     # Table header entry
     content = "\\begin{table} [h]\n" \
         "\t\\caption{" + key_value_table_dict["table_properties"]["caption"] + "}\n" \
-        "\t\\label{tb:" + key_value_table_dict["table_properties"]["table_id"] + "}\n" \
+        "\t\\label{tb:" + key_value_table_dict["table_properties"]["element_id"] + "}\n" \
         "\t\\centering\n" \
         "\t\\begin{tabular}{lc}\n" \
         "\t\t\\toprule\n" \
@@ -73,7 +73,7 @@ def Complex_Key_Value_Table(key_value_table_dict: KeyValueTableDict) -> str:
 # --- List Table Generator -----------------------------------------------------------------------------------------------------
 
 class ListTableDict(TypedDict):
-    table_properties: GeneralTableProperties
+    table_properties: GeneralElementProperties
     table_keys: list
     table_data: list[dict]
 
@@ -81,7 +81,7 @@ def Complex_List_Table(list_table_dict: ListTableDict) -> str:
     # Table config entry
     content = "\\begin{table} [h]\n" \
         "\t\\caption{\n\t\t" + list_table_dict["table_properties"]["caption"] + "\n\t}\n" \
-        "\t\\label{tb:" + list_table_dict["table_properties"]["table_id"] + "}\n" \
+        "\t\\label{tb:" + list_table_dict["table_properties"]["element_id"] + "}\n" \
         "\t\\centering\n"    
     content += "\t\\begin{tabular}{" + "c"*len(list_table_dict["table_data"][0]) + "}\n" \
         "\t\t\\toprule\n"
@@ -113,8 +113,118 @@ def Complex_List_Table(list_table_dict: ListTableDict) -> str:
     
     return content
 
-# Confusion Matrix
+# --- Confusion Matrix Generator -----------------------------------------------------------------------------------------------
 
+class ConfusionMatrixDict(TypedDict): 
+    figure_properties: GeneralElementProperties
+
+def Complex_Confusion_Matrix(confusion_matrix_dict: ConfusionMatrixDict) -> str:
+    # Calculate parameters for plot
+    predicted_class_count = 5
+    actual_class_count = 5
+    max_class_value = 413
+
+    # open figure
+    content = "\\begin{figure}\n" \
+        "\t\\centering\n" \
+        "\t\\begin{tikzpicture}\n" \
+        "\t\t\\begin{axis}[\n" \
+        "\t\t\txlabel=Predicted Class,\n" \
+        "\t\t\tylabel=Actual Class,\n"
+
+    # xtick settings
+    content += "\t\t\txticklabels={" + str(list(range(1,predicted_class_count+1))).strip("[]") + "},\n" \
+        "\t\t\txtick={0,...," + str(predicted_class_count - 1) + "},\n" \
+        "\t\t\txtick pos=right,\n" \
+        "\t\t\txlabel near ticks,\n"
+    
+    # ytick settings
+    content += "\t\t\tyticklabels={" + str(list(range(1,actual_class_count+1))).strip("[]") + "},\n" \
+        "\t\t\tytick={0,...," + str(actual_class_count - 1) + "},\n" \
+        "\t\t\tytick pos=left,\n"
+    
+    # remaining settings and text color macro
+    content += "\t\t\ttick align=outside,\n" \
+        "\t\t\tenlargelimits=false,\n" \
+        "\t\t\tnodes near coords={\\pgfmathprintnumber\\pgfplotspointmeta\\,},\n" \
+        "\t\t\t% ---------------------------------------------------------------------\n" \
+        "\t\t\t% show `nodes near coords' but adapt the style so that values\n" \
+        "\t\t\t% above a threshold get another style\n" \
+        "\t\t\t% (adapted from <http://tex.stackexchange.com/a/141006/95441>)\n" \
+        "\t\t\t% #1: the THRESHOLD after which we switch to a special display.\n" \
+        "\t\t\tnodes near coords black white/.style={\n" \
+        "\t\t\t\t% define the style of the nodes with 'small' values\n" \
+        "\t\t\t\tsmall value/.style={\n" \
+        "\t\t\t\t\tfont=\\footnotesize,\n" \
+        "\t\t\t\t\tyshift=-7pt,\n" \
+        "\t\t\t\t\ttext=black,\n" \
+        "\t\t\t\t},\n" \
+        "\t\t\t\t% define the style of the nodes with 'large' values\n" \
+        "\t\t\t\tlarge value/.style={\n" \
+        "\t\t\t\t\tfont=\\footnotesize,\n" \
+        "\t\t\t\t\tyshift=-7pt,\n" \
+        "\t\t\t\t\ttext=white,\n" \
+        "\t\t\t\t},\n" \
+        "\t\t\t\tevery node near coord/.style={\n" \
+        "\t\t\t\t\tcheck for value/.code={\n" \
+        "\t\t\t\t\t\t\\pgfmathfloatifflags{\\pgfplotspointmeta}{-1}{\n" \
+        "\t\t\t\t\t\t\t% If meta=-1, make the node a coordinate\n" \
+        "\t\t\t\t\t\t\t% (which doesn't have text)\n" \
+        "\t\t\t\t\t\t\t\\pgfkeys{/tikz/coordinate}\n" \
+        "\t\t\t\t\t\t}{\n" \
+        "\t\t\t\t\t\t\t\\begingroup\n" \
+        "\t\t\t\t\t\t\t% this group is merely to switch to FPU locally.\n" \
+        "\t\t\t\t\t\t\t\\pgfkeys{/pgf/fpu}\n" \
+        "\t\t\t\t\t\t\t\\pgfmathparse{\\pgfplotspointmeta<#1}\n" \
+        "\t\t\t\t\t\t\t\\global\\let\\result=\\pgfmathresult\n" \
+        "\t\t\t\t\t\t\t\\endgroup\n" \
+        "\t\t\t\t\t\t\t%\n" \
+        "\t\t\t\t\t\t\t\\pgfmathfloatcreate{1}{1.0}{0}\n" \
+        "\t\t\t\t\t\t\t\\let\\ONE=\\pgfmathresult\n" \
+        "\t\t\t\t\t\t\t\\ifx\\result\\ONE\n" \
+        "\t\t\t\t\t\t\t\t% our condition 'y < #1' is met.\n" \
+        "\t\t\t\t\t\t\t\t\\pgfkeysalso{/pgfplots/small value}\n" \
+        "\t\t\t\t\t\t\t\\else\n" \
+        "\t\t\t\t\t\t\t\t% ok, proceed as usual.\n" \
+        "\t\t\t\t\t\t\t\t\\pgfkeysalso{/pgfplots/large value}\n" \
+        "\t\t\t\t\t\t\t\\fi\n" \
+        "\t\t\t\t\t\t}\n" \
+        "\t\t\t\t\t},\n" \
+        "\t\t\t\t\tcheck for value,\n" \
+        "\t\t\t\t},\n" \
+        "\t\t\t},\n" \
+        "\t\t\t% asign a value to the new style which is the threshold at which\n" \
+        "\t\t\t% the two style `small value' or `large value' are used\n" \
+        "\t\t\tnodes near coords black white=" + str(max_class_value) + "/2,    % changed\n" \
+        "\t\t\t% Note this should be max/2\n" \
+        "\t\t\t% -----------------------------------------------------------------\n" \
+        "\t\t\t]\n"
+    
+    # open plot
+    content += "\t\t\t\\addplot[\n" \
+        "\t\t\tmatrix plot,\n" \
+        "\t\t\tmesh/cols=" + str(predicted_class_count) + ",\n" \
+        "\t\t\tpoint meta=explicit,draw=gray\n" \
+        "\t\t\t] table [meta=C] {\n" \
+        "\t\t\t\tx y C\n"
+
+    # plot data
+    # TODO: Need to work out what the data will look like coming in - then we can bash it into shape to match the expected format!
+
+    # close plot
+    content += "\t\t\t};\n" \
+        "\t\t\\end{axis}\n" \
+        "\t\\end{tikzpicture}\n"
+        
+    # add caption and label
+    content += "\t\caption{\n\t\t" + confusion_matrix_dict["figure_properties"]["caption"] + "\n\t}\n" \
+        "\t\\label{plt:" + confusion_matrix_dict["figure_properties"]["element_id"] + "}\n"
+    
+    # close figure
+    content += "\\end{figure}\n"
+
+    # return generated string
+    return content
 
 # === Main TeXBridge Class =====================================================================================================
 
@@ -312,8 +422,8 @@ if __name__ == "__main__":
 
     provided_dataset_dict: KeyValueTableDict = {
         "table_properties": {
-                "caption": "Properties of the provided dataset for reference.",
-                "table_id": "CwA_Provided_Properties",
+            "caption": "Properties of the provided dataset for reference.",
+            "element_id": "CwA_Provided_Properties",
         },
         "key_label": "Property",
         "value_label": "Value",
@@ -329,7 +439,7 @@ if __name__ == "__main__":
         "table_properties": {
             "caption": """Submitted data properties for reference. As outlined in the coursework specification, this should include an Index and Class vector.
                 If you have labelled every identified pulse, you should expect the number of class entries to match the number of index entries in your submission data.""",
-            "table_id": "CwA_Submitted_Properties",
+            "element_id": "CwA_Submitted_Properties",
         },
         "table_keys": ["Name", "Data Type", "Data Shape"],
         "table_data": [
@@ -348,8 +458,8 @@ if __name__ == "__main__":
 
     submission_index_performance_table: KeyValueTableDict = {
         "table_properties": {
-                "caption": "Index identification performance, reported as precision and recall. In both cases, a value closer to 1.0 is better.",
-                "table_id": "CwA_Index_Perf",
+            "caption": "Index identification performance, reported as precision and recall. In both cases, a value closer to 1.0 is better.",
+            "element_id": "CwA_Index_Perf",
         },
         "key_label": "Metric",
         "value_label": "Value",
@@ -357,6 +467,14 @@ if __name__ == "__main__":
             "Precision": "0.7854",
             "Recall": "0.8862",
         }
+    }
+
+    confusion_matrix_dict: ConfusionMatrixDict = {
+        "figure_properties": {
+            "caption": """Confusion matrix for the dataset 2 submission file. A good result should have most values sitting along the lead diagonal. 
+                The raw count has been used here instead of percentage to provide you with additional insight.""",
+            "element_id": "CwA_Confusion_Matrix"
+        },
     }
 
     # Instantiate a simple test document
@@ -373,6 +491,7 @@ if __name__ == "__main__":
     
     testBridge.add_template("datasetSubmission.tex", generic_section_parameters)
     testBridge.document_buffer = testBridge.parse_complex("Submission_Index_Performance_Table", Complex_Key_Value_Table, submission_index_performance_table)
+    testBridge.document_buffer = testBridge.parse_complex("Confusion_Matrix", Complex_Confusion_Matrix, confusion_matrix_dict)
     
     testBridge.add_template("footer.tex")
 
