@@ -149,9 +149,23 @@ class TeXBridge:
         return buffer
 
 
-    def parse_complex(self, placeholder: str, complex_constructor, complex_dict: dict, buffer: str | None = None) -> str:
+    def parse_complex(self, placeholder: str, complex_constructor, complex_dict, buffer: str | None = None) -> str:
+        print("################## Starting")
+        # Default to work on self.document_buffer unless told otherwise
+        if buffer is None:
+            buffer = self.document_buffer
 
-        pass
+        # Run complex constructor to generate the LaTeX to insert.
+        content = complex_constructor(complex_dict)
+
+        print(content)
+        print("Replacing","<<" + placeholder + ">>")
+
+        # Replace all instances of the placeholder with the the constructed content.
+        buffer = buffer.replace("<<" + placeholder + ">>", content)
+
+        # Return buffer with placeholder replaced
+        return buffer
 
 
     def save_buffer(self, tex_file_name: str | None = None) -> None:
