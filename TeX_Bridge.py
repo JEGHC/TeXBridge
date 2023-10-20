@@ -125,7 +125,7 @@ def Complex_Confusion_Matrix(confusion_matrix_dict: ConfusionMatrixDict) -> str:
     max_class_value = max(max(confusion_matrix_dict["confusion_matrix"]))
 
     # open figure
-    content = "\\begin{figure}\n" \
+    content = "\\begin{figure}[h]\n" \
         "\t\\centering\n" \
         "\t\\begin{tikzpicture}\n" \
         "\t\t\\begin{axis}[\n" \
@@ -240,6 +240,9 @@ def Complex_Error_Message(error_message_dict: ErrorMessageDict) -> str:
 	    "\t\\item[Error:] " + error_message_dict["message"] + "\n" \
         "\\end{description}\n"
     return content
+
+def Complex_Blank(_: dict) -> str:
+    return ""
 
 # === Main TeXBridge Class =====================================================================================================
 
@@ -369,16 +372,12 @@ class TeXBridge:
 
 
     def parse_complex(self, placeholder: str, complex_constructor, complex_dict, buffer: str | None = None) -> str:
-        print("################## Starting")
         # Default to work on self.document_buffer unless told otherwise
         if buffer is None:
             buffer = self.document_buffer
 
         # Run complex constructor to generate the LaTeX to insert.
         content = complex_constructor(complex_dict)
-
-        print(content)
-        print("Replacing","<<" + placeholder + ">>")
 
         # Replace all instances of the placeholder with the the constructed content.
         buffer = buffer.replace("<<" + placeholder + ">>", content)
@@ -416,13 +415,14 @@ class TeXBridge:
         # Create output folder tree if needed
         if not Path(output_path).exists():
             self.cache_log_msg("Info: Creating folder for output at", output_path)
-            os.makedirs(output_path.as_posix())
+            os.makedirs(Path(output_path).as_posix())
 
         # Compile file using LaTeX, saving to output_file
         # Command of form: pdflatex [self.temp_folder + "buffer.tex"] -output-directory=[output_dir] -job-name=[output_file_name] -interaction=batchmode
         command: str = "pdflatex " + input_file + " -output-directory=" + output_path.as_posix() + " -job-name=" + output_filename + " -interaction=batchmode"
         self.cache_log_msg("Info: Compiling PDF using following command:\n      >>>", command)
         os.system(command)
+        os.system(command) # Compiling a second time to ensure references are correct.
         self.cache_log_msg("Info:", output_filename + ".pdf", "should be located at", output_path.as_posix())
         return
 
