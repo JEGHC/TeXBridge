@@ -120,6 +120,8 @@ class ConfusionMatrixDict(TypedDict):
 
 def Complex_Confusion_Matrix(confusion_matrix_dict: ConfusionMatrixDict) -> str:
     # Calculate parameters for plot
+    # TODO: Make sure that these are actually calculated from the provided dictionary rather than hardcoded values.
+    # Currently hardcoded for testing purposes.
     predicted_class_count = 5
     actual_class_count = 5
     max_class_value = 413
