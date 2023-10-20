@@ -21,7 +21,14 @@ import os, re
 
 class TeXBridgePathError(Exception):
     """Raise error for cases where file paths given were unsuitable for some reason."""
-    def __init__(self, TeXBridge: 'TeXBridge', path: str, message: str = "Path used is invalid/not allowed in this situation.", *args: object) -> None:
+    def __init__(
+            self, 
+            TeXBridge: 'TeXBridge', 
+            path: str, 
+            message: str = "Path used is invalid/not allowed in this situation.", 
+            *args: object
+        ) -> None:
+
         self.message = message + "\n\tPath: " + path
         TeXBridge.cache_log_msg(self.message)
         TeXBridge.save_log_cache()
@@ -39,7 +46,14 @@ class TeXBridge:
     log_cache: str = ""
     
 
-    def __init__(self, template_folder: str = "./templates/", temp_folder: str = "./temp/TeXBridge/", debug_mode: bool = True, preload_document_buffer: str = "") -> None:
+    def __init__(
+            self, 
+            template_folder: str = "./templates/", 
+            temp_folder: str = "./temp/TeXBridge/", 
+            debug_mode: bool = True, 
+            preload_document_buffer: str = ""
+        ) -> None:
+
         # Instantiate internal parameters
         self.debug_mode = debug_mode
         self.document_buffer = preload_document_buffer
