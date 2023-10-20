@@ -1,3 +1,9 @@
+# Summary
+
+TeX-Bridge is a Python-LaTeX templateing workflow designed to support rapid production of data-driven LaTeX documents from Python.
+It uses a mix a LaTeX template snippets, and python generator functions to create full compilable LaTeX documents.
+Simple keyword placeholder replacements are possible using Python dictionaries as each template is loaded, while more complex elements use special complex generator functions.
+
 # Installation
 
 We recommend that you add TeX-Bridge to existing projects using the [Git Submodules feature](https://git-scm.com/book/en/v2/Git-Tools-Submodules).
