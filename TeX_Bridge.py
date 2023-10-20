@@ -9,7 +9,6 @@
 #   Dependencies:   
 #
 #   ToDo:
-#       - Write Confusion Matrix Generator
 #       - Add DocStrings and DocTest to all functions
 ################################################################################################################################
 
@@ -117,14 +116,13 @@ def Complex_List_Table(list_table_dict: ListTableDict) -> str:
 
 class ConfusionMatrixDict(TypedDict): 
     figure_properties: GeneralElementProperties
+    confusion_matrix: list[list[int]]
 
 def Complex_Confusion_Matrix(confusion_matrix_dict: ConfusionMatrixDict) -> str:
     # Calculate parameters for plot
-    # TODO: Make sure that these are actually calculated from the provided dictionary rather than hardcoded values.
-    # Currently hardcoded for testing purposes.
-    predicted_class_count = 5
-    actual_class_count = 5
-    max_class_value = 413
+    actual_class_count = len(confusion_matrix_dict["confusion_matrix"])
+    predicted_class_count = len(confusion_matrix_dict["confusion_matrix"][0])
+    max_class_value = max(max(confusion_matrix_dict["confusion_matrix"]))
 
     # open figure
     content = "\\begin{figure}\n" \
@@ -212,6 +210,10 @@ def Complex_Confusion_Matrix(confusion_matrix_dict: ConfusionMatrixDict) -> str:
 
     # plot data
     # TODO: Need to work out what the data will look like coming in - then we can bash it into shape to match the expected format!
+    for a, actual_class in enumerate(confusion_matrix_dict["confusion_matrix"]):
+        for p, predicted_class_count in enumerate(actual_class):
+            content += "\t\t\t\t" + str(p) + " " + str(a) + " " + str(predicted_class_count) + "\n"
+        content += "\n"
 
     # close plot
     content += "\t\t\t};\n" \
@@ -226,6 +228,17 @@ def Complex_Confusion_Matrix(confusion_matrix_dict: ConfusionMatrixDict) -> str:
     content += "\\end{figure}\n"
 
     # return generated string
+    return content
+
+# --- Error Message ------------------------------------------------------------------------------------------------------------
+
+class ErrorMessageDict(TypedDict):
+    message: str
+
+def Complex_Error_Message(error_message_dict: ErrorMessageDict) -> str:
+    content = "\\begin{description}\n" \
+	    "\t\\item[Error:] " + error_message_dict["message"] + "\n" \
+        "\\end{description}\n"
     return content
 
 # === Main TeXBridge Class =====================================================================================================
@@ -477,6 +490,13 @@ if __name__ == "__main__":
                 The raw count has been used here instead of percentage to provide you with additional insight.""",
             "element_id": "CwA_Confusion_Matrix"
         },
+        "confusion_matrix": [[456,14,1,6,4],[50,419,1,1,14],[3,8,418,5,3],[10,10,209,232,10],[29,157,0,7,276]],
+    }
+
+    error_message_test: ErrorMessageDict = {
+        "message": """The file was either missing or did not contain the vectors as described in the coursework specification. 
+            Please check both table \\ref{tb:CwA_Submitted_Properties} and your submitted file for more insight into the issue. 
+            Each `.mat' submission file should contain both an `Index' and a `Class' vector. These vector names are cases sensitive!"""
     }
 
     # Instantiate a simple test document
@@ -493,7 +513,8 @@ if __name__ == "__main__":
     
     testBridge.add_template("datasetSubmission.tex", generic_section_parameters)
     testBridge.document_buffer = testBridge.parse_complex("Submission_Index_Performance_Table", Complex_Key_Value_Table, submission_index_performance_table)
-    testBridge.document_buffer = testBridge.parse_complex("Confusion_Matrix", Complex_Confusion_Matrix, confusion_matrix_dict)
+    # testBridge.document_buffer = testBridge.parse_complex("Confusion_Matrix", Complex_Confusion_Matrix, confusion_matrix_dict)
+    testBridge.document_buffer = testBridge.parse_complex("Confusion_Matrix", Complex_Error_Message, error_message_test)
     
     testBridge.add_template("footer.tex")
 
