@@ -135,7 +135,7 @@ class TeXBridge:
         # Search buffer for placeholders denoted with "<XXX>" syntax.
         # Converts to sets to remove duplicate entries
         # Regex: Searches for <XXX> pattern, while excluding <<XXX>> patterns
-        placeholders = set(re.findall(r"(?<!<)<\w*>(?!>)", buffer))
+        placeholders = set(re.findall(r"(?<!<)<[\w\s]*>(?!>)", buffer))
 
         # Step through each placeholder and replace using the replacement dictionary where available
         for placeholder in placeholders:
