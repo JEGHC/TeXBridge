@@ -1,18 +1,60 @@
 # Summary
 
-TeX-Bridge is a Python-LaTeX templateing workflow designed to support rapid production of data-driven LaTeX documents from Python.
-It uses a mix a LaTeX template snippets, and python generator functions to create full compilable LaTeX documents.
-Simple keyword placeholder replacements are possible using Python dictionaries as each template is loaded, while more complex elements use special complex generator functions.
+TeXBridge is a Python-LaTeX templateing library and workflow designed to support rapid production of data-driven LaTeX documents from Python.
+It uses a mix a LaTeX template snippets, and python generator functions to create a document buffer that may be exported as either LaTeX files or compiled PDF documents. 
+
+**TeX Engine Note:** For compiled PDF documents, this library currently uses `pdflatex` - support for alternative TeX engines may be added at a later date. If you wish to use this library with an alternative TeX command, you can export the document buffer to a .TeX file and then call your chosen TeX engine from your Python script.
+
+Data and LaTeX elements may be added to the document using two different placeholder replacement schemes. 
+In simple replacement, the placeholder keys are replaced using a dictionary key lookup. 
+In complex replacement, a custom python function may be used alongside a data dictionary to generate more complex LaTeX elements.
+Simple keyword placeholder replacement may be performed manually or automatically as each template is loaded, while complex replacement always requires manual calling.
+
+![High level workflow, showing how python data and LaTeX Template Snippets are brought together in the TeXBridge class to generate a PDF output.](./docs/HighLevelWorkflow.png)
+
+**Note:** It is worth mentioning that this library was created in a rush to meet a specific need. As a result you may find that it is not fully optimised. Should you wish to contribute to the project, please see the [contributing section](#contributing) of this readme.
+
+## The TeXBridge Workflow
+
+This project is intended to accelerate the production of PDF files from Python. It was originally designed to support rapid online feedback from automated marking solutions. In an effort to maintain a simple yet rapid design process, it uses a mix of custom python generators, and simple text keyword replacement to add context and data to LaTeX templates.
+
+The standard workflow is therefore made of several key steps: 
+1. Build the LaTeX template files (wholesale or as snippets) for your use case, placing placeholders for any elements that you wish the python script to replace.
+1. Instantiate the `TeXBridge` class in your code, configuring the latex Template folder location for your project (the class assumes that all templates needed will be provided here).
+1. Use the `TeXBridge` object to construct your document buffer from the templates, using a mix of simple (word replacement) and complex (LaTeX Generation) parsing to replace the placeholders as needed.
+1. Export the buffer as either a `.TeX` file or compiled `.PDF` file using `TeXBridge.save_buffer(...)` or `TeXBridge.compile(...)` respectively.
+
+**Note:** You may choose to build custom generator functions, if the built in ones are insufficient. These functions can then be passed to the complex parser for consumption.
+
+### Making Templates
+
+[TODO]
+
+### Using the TeXBridge Class
+
+Once you have constructed your templates and any additional generator functions, you may then use the TeXBridge class to construct your document. This process will be somewhat specific to your use case, however below is an example flowchart that may be used for standard document creation.
+
+![Python workflow for TeXBridge, showing how the add_template(), parse_complex() and compile() functions may be used with other external files and data to construct a PDF file.](./docs/IntendedClassUsage.png)
+
+#### TeXBridge Properties
+
+[TODO]
+
+#### TeXBridge Methods
+
+[TODO]
+
+---
 
 # Installation
 
-We recommend that you add TeX-Bridge to existing projects using the [Git Submodules feature](https://git-scm.com/book/en/v2/Git-Tools-Submodules).
+We recommend that you add TeXBridge to existing projects using the [Git Submodules feature](https://git-scm.com/book/en/v2/Git-Tools-Submodules).
 
 ## Requirements
 
 [TODO]
 
-# Recommended Workflow
+# Recommended Workflow (move to template folder)
 
 The following section outlines the recommended workflow when using Tex-Pipe to create documents.
 
@@ -26,9 +68,15 @@ The following section outlines the recommended workflow when using Tex-Pipe to c
 
 2. Break the target template file into logical pieces, placing these into the `templates/` folder. Think carefully about which sections you may want to repeat within the document multiple times, or which elements may move around in the final layout - this will help you identify good piece separation. Each template piece can be imported into the final document as many times as required. At the very least, we recommend a `templates/header.tex` file that contains all LaTeX header information, up-to and including the `/begin{document}` line. We also recommend that you have a `templates/footer.tex` which includes any closing commands that you want to ensure are at the end of your document, along with the `/end{document}` line.
 
-# Complex Elements
+# Complex Generators
 
-No complex elements are currently supported. 
+## Built-In Generators
+
+[TODO]
+
+## Making Custom Generators
+
+[TODO]
 
 # Contributing
 
