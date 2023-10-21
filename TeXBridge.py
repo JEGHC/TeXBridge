@@ -1,15 +1,16 @@
 ################################################################################################################################
-#   Filename:       TeX_Bridge.py
+#   Filename:       TeXBridge.py
 #   Summary:        
 #   Description:    
 #
 #   Contributors:   Jonathan G-H-Cater
-#   Version:        1.0.20102023
+#   Version:        1.1.21102023
 #
 #   Dependencies:   
 #
 #   ToDo:
 #       - Add DocStrings and DocTest to all functions
+#       - Add Generator Header functions to ensure that the correct LaTeX libraries are placed in the header.
 ################################################################################################################################
 
 from pathlib import Path
@@ -209,7 +210,6 @@ def Complex_Confusion_Matrix(confusion_matrix_dict: ConfusionMatrixDict) -> str:
         "\t\t\t\tx y C\n"
 
     # plot data
-    # TODO: Need to work out what the data will look like coming in - then we can bash it into shape to match the expected format!
     for a, actual_class in enumerate(confusion_matrix_dict["confusion_matrix"]):
         for p, predicted_class_count in enumerate(actual_class):
             content += "\t\t\t\t" + str(p) + " " + str(a) + " " + str(predicted_class_count) + "\n"
@@ -237,7 +237,7 @@ class ErrorMessageDict(TypedDict):
 
 def Complex_Error_Message(error_message_dict: ErrorMessageDict) -> str:
     content = "\\begin{description}\n" \
-	    "\t\\item[Error:] " + error_message_dict["message"] + "\n" \
+	    "\t\\item[\color{red}{Error:}] " + error_message_dict["message"] + "\n" \
         "\\end{description}\n"
     return content
 
@@ -500,7 +500,7 @@ if __name__ == "__main__":
     }
 
     # Instantiate a simple test document
-    testBridge = TeXBridge()
+    testBridge = TeXBridge("./example-templates/")
 
     # Assemble document
     testBridge.add_template("header.tex")
@@ -513,8 +513,8 @@ if __name__ == "__main__":
     
     testBridge.add_template("datasetSubmission.tex", generic_section_parameters)
     testBridge.document_buffer = testBridge.parse_complex("Submission_Index_Performance_Table", Complex_Key_Value_Table, submission_index_performance_table)
-    # testBridge.document_buffer = testBridge.parse_complex("Confusion_Matrix", Complex_Confusion_Matrix, confusion_matrix_dict)
-    testBridge.document_buffer = testBridge.parse_complex("Confusion_Matrix", Complex_Error_Message, error_message_test)
+    testBridge.document_buffer = testBridge.parse_complex("Confusion_Matrix", Complex_Confusion_Matrix, confusion_matrix_dict)
+    testBridge.document_buffer = testBridge.parse_complex("Confusion_Matrix_Bad", Complex_Error_Message, error_message_test)
     
     testBridge.add_template("footer.tex")
 
