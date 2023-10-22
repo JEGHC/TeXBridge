@@ -92,3 +92,25 @@ def key_value_table(key_value_properties: KeyValueTableProperties) -> str:
     
     return content
 
+
+# --- Dictionary List Table Generator ------------------------------------------------------------------------------------------
+# Constructs a multi column table from a list of dictionaries, using each dictionary as a row in the table. Table headers may be
+# whitelisted, or all key values found in the first dictionary provided will be used.
+
+# === Type Definitions ===
+
+## Compulsory entires
+class _DictionaryListTableProperties(TypedDict):
+    caption: str
+    """Caption text shown under the table."""
+    label: str
+    """The label used to point to the table for referencing."""
+    data: list[dict]
+    """The data to be plotted in the table in the form [{row 1 data},{row 2 data},...]."""
+
+## Optional entires
+class DictionaryListTableProperties(_DictionaryListTableProperties, total=False):
+    """The datatype/dictionary structure expected by the dictionary_list_table() generator function."""
+    key_whitelist: list
+    """A list which, if provided, will filter which keys are used from the data row dictionaries. (Optional)"""
+
