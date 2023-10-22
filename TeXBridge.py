@@ -281,7 +281,7 @@ class TeXBridge:
         return
 
 
-    def parse_replacement(self, replacement_dict: dict, buffer: str | None = None) -> str:
+    def parse_replacement(self, replacement_dictionary: dict, buffer: str | None = None) -> str:
         # Defaults to work on self.document_buffer unless told otherwise
         if buffer is None:
             buffer = self.document_buffer
@@ -293,8 +293,8 @@ class TeXBridge:
 
         # Step through each placeholder and replace using the replacement dictionary where available
         for placeholder in placeholders:
-            if placeholder.strip("<>") in replacement_dict:
-                buffer = buffer.replace(placeholder, replacement_dict[placeholder.strip("<>")])
+            if placeholder.strip("<>") in replacement_dictionary:
+                buffer = buffer.replace(placeholder, replacement_dictionary[placeholder.strip("<>")])
             else:
                 # Record if placeholder is not found in dictionary
                 self.cache_log_msg("Warn: Placeholder", placeholder.strip("<>"), "not found in provided replacement dictionary.")
@@ -303,13 +303,13 @@ class TeXBridge:
         return buffer
 
 
-    def parse_generator(self, placeholder: str, complex_constructor, complex_dict, buffer: str | None = None) -> str:
+    def parse_generator(self, placeholder: str, generator_function, generator_properties_dictionary, buffer: str | None = None) -> str:
         # Defaults to work on self.document_buffer unless told otherwise
         if buffer is None:
             buffer = self.document_buffer
 
         # Run complex constructor to generate the LaTeX to insert.
-        content = complex_constructor(complex_dict)
+        content = generator_function(generator_properties_dictionary)
 
         # Replace all instances of the placeholder with the the constructed content.
         buffer = buffer.replace("<<" + placeholder + ">>", content)
