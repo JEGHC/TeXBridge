@@ -15,9 +15,9 @@
 #       
 #
 #   ToDo:
-#       - Finish writing dictionary_list_table()
-#       - Compare dictionary_list_table() output against original
-#       - Write some form of autotest for the table functions that could be added to github 
+#       - Finish writing dictionary_list_table() table content generation.
+#       - Compare dictionary_list_table() output against original.
+#       - Write some form of autotest for the table functions that could be added to github pre-receive hooks.
 ################################################################################################################################
 
 from typing import TypedDict
@@ -114,3 +114,43 @@ class DictionaryListTableProperties(_DictionaryListTableProperties, total=False)
     key_whitelist: list
     """A list which, if provided, will filter which keys are used from the data row dictionaries. (Optional)"""
 
+
+# === Generator ===
+
+def dictionary_list_table(dictionary_list_table_properties: DictionaryListTableProperties) -> str:
+    # TODO: Docstring!
+
+    # Get default value for optional dictionary elements
+    key_whitelist = dictionary_list_table_properties.get("key_whitelist", [k for k in dictionary_list_table_properties["data"][0]])
+
+    # Create opening LaTeX lines for table
+    content = (
+        "\\begin{table} [h]\n"
+        "\t\\caption{\n\t\t%(caption)s\n\t}\n"
+        "\t\\label{tb:%(label)s}\n"
+        "\t\\centering\n"
+        "\t\\begin{tabular}{" + "c"*len(key_whitelist) + "}\n"
+        "\t\t\\toprule\n"
+        "\t\t\\textbf{" + "} & \\textbf{".join(str(key) for key in key_whitelist) + "} \\\\\n"
+        "\t\t\\midrule\n"
+    ) % {**dictionary_list_table_properties}
+
+    # TODO: Table content
+    # for item in list_table_dict["table_data"]:
+    #     content += "\t\t"
+    #     for i, key in enumerate(list_table_dict["table_keys"]):
+    #         if i > 0:
+    #             content += " & "
+
+    #         if key in item:
+    #             content += str(item[key])
+    #     content += " \\\\\n"
+
+    # Create closing LaTeX lines for table
+    content += (
+        "\t\t\\bottomrule\n"
+        "\t\\end{tabular}\n"
+        "\\end{table}\n"
+    )
+    
+    return content
