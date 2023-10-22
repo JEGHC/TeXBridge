@@ -111,7 +111,7 @@ class _DictionaryListTableProperties(TypedDict):
 ## Optional entires
 class DictionaryListTableProperties(_DictionaryListTableProperties, total=False):
     """The datatype/dictionary structure expected by the dictionary_list_table() generator function."""
-    key_whitelist: list
+    key_whitelist: list[str]
     """A list which, if provided, will filter which keys are used from the data row dictionaries. (Optional)"""
 
 
@@ -122,6 +122,13 @@ def dictionary_list_table(dictionary_list_table_properties: DictionaryListTableP
 
     # Get default value for optional dictionary elements
     key_whitelist = dictionary_list_table_properties.get("key_whitelist", [k for k in dictionary_list_table_properties["data"][0]])
+
+    # Create Table data lines using whitelist
+    rows = []
+    for d in dictionary_list_table_properties["data"]:
+        row_data = [str(d.get(k,'')) for k in key_whitelist]
+        rows.append(' & '.join(row_data))
+    table_data = ' \\\\\n\t\t'.join(rows)
 
     # Create opening LaTeX lines for table
     content = (
@@ -135,16 +142,8 @@ def dictionary_list_table(dictionary_list_table_properties: DictionaryListTableP
         "\t\t\\midrule\n"
     ) % {**dictionary_list_table_properties}
 
-    # TODO: Table content
-    # for item in list_table_dict["table_data"]:
-    #     content += "\t\t"
-    #     for i, key in enumerate(list_table_dict["table_keys"]):
-    #         if i > 0:
-    #             content += " & "
-
-    #         if key in item:
-    #             content += str(item[key])
-    #     content += " \\\\\n"
+    # Append table data LaTeX lines
+    content += f"\t\t{table_data} \\\\\n"
 
     # Create closing LaTeX lines for table
     content += (
@@ -154,3 +153,12 @@ def dictionary_list_table(dictionary_list_table_properties: DictionaryListTableP
     )
     
     return content
+
+test: DictionaryListTableProperties = {
+    "caption": "Hello World!",
+    "data": [{"Test": 12, "Boo":"Wow!!", "Ah...":"No!"},{"Test": "1", "Boo":"Oh you!!", "Ah...":"Nope!"},{"Test": "No jumpscare!", "Ah...":"Nope!"}],
+    "key_whitelist": ["Test", "Boo"],
+    "label": "Some Label"
+}
+
+print(dictionary_list_table(test))
