@@ -162,19 +162,6 @@ def Complex_Confusion_Matrix(confusion_matrix_dict: ConfusionMatrixDict) -> str:
     # return generated string
     return content
 
-# --- Error Message ------------------------------------------------------------------------------------------------------------
-
-class ErrorMessageDict(TypedDict):
-    message: str
-
-def Complex_Error_Message(error_message_dict: ErrorMessageDict) -> str:
-    content = "\\begin{description}\n" \
-	    "\t\\item[\\color{red}{Error:}] " + error_message_dict["message"] + "\n" \
-        "\\end{description}\n"
-    return content
-
-def Complex_Blank(_: dict) -> str:
-    return ""
 
 # === Main TeXBridge Class =====================================================================================================
 
@@ -419,7 +406,7 @@ if __name__ == "__main__":
         "confusion_matrix": [[456,14,1,6,4],[50,419,1,1,14],[3,8,418,5,3],[10,10,209,232,10],[29,157,0,7,276]],
     }
 
-    error_message_test: ErrorMessageDict = {
+    error_message_test: generators.utilities.ErrorProperties = {
         "message": """The file was either missing or did not contain the vectors as described in the coursework specification. 
             Please check both table \\ref{tb:CwA_Submitted_Properties} and your submitted file for more insight into the issue. 
             Each `.mat' submission file should contain both an `Index' and a `Class' vector. These vector names are cases sensitive!"""
@@ -440,7 +427,7 @@ if __name__ == "__main__":
     testBridge.add_template("datasetSubmission.tex", generic_section_parameters)
     testBridge.document_buffer = testBridge.parse_generator("Submission_Index_Performance_Table", generators.tables.key_value_table, submission_index_performance_table)
     testBridge.document_buffer = testBridge.parse_generator("Confusion_Matrix", Complex_Confusion_Matrix, confusion_matrix_dict)
-    testBridge.document_buffer = testBridge.parse_generator("Confusion_Matrix_Bad", Complex_Error_Message, error_message_test)
+    testBridge.document_buffer = testBridge.parse_generator("Confusion_Matrix_Bad", generators.utilities.error_message, error_message_test)
     
     testBridge.add_template("footer.tex")
 
