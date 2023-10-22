@@ -16,6 +16,7 @@
 #
 #   ToDo:
 #       - Write some form of autotest for the table functions that could be added to github pre-receive hooks.
+#       - Add optional whitelist argument to key-value table to switch off certain pairs (see Dictionary List Table).
 ################################################################################################################################
 
 from typing import TypedDict

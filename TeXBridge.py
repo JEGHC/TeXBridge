@@ -20,6 +20,7 @@
 from pathlib import Path
 from typing import TypedDict
 import os, re
+import generators
 
 # === Functional Toolkit =======================================================================================================
 
@@ -43,79 +44,6 @@ class TeXBridgePathError(Exception):
 class GeneralElementProperties(TypedDict):
     caption: str
     element_id: str
-
-# --- Key Value Table Generator ------------------------------------------------------------------------------------------------
-
-class KeyValueTableDict(TypedDict):
-    key_label: str
-    value_label: str
-    table_properties: GeneralElementProperties
-    table_data: dict
-
-def Complex_Key_Value_Table(key_value_table_dict: KeyValueTableDict) -> str:
-    # Table header entry
-    content = "\\begin{table} [h]\n" \
-        "\t\\caption{" + key_value_table_dict["table_properties"]["caption"] + "}\n" \
-        "\t\\label{tb:" + key_value_table_dict["table_properties"]["element_id"] + "}\n" \
-        "\t\\centering\n" \
-        "\t\\begin{tabular}{lc}\n" \
-        "\t\t\\toprule\n" \
-        "\t\t\\textbf{" + key_value_table_dict["key_label"] + "} & \\textbf{" + key_value_table_dict["value_label"] + "} \t\\\\ \n" \
-        "\t\t\\midrule\n"
-
-    # Table contents
-    for item in key_value_table_dict["table_data"]:
-        content += "\t\t" + str(item) + "\t& " + str(key_value_table_dict["table_data"][item]) + " \t\\\\\n"
-
-    # Table footer entry
-    content += "\t\t\\bottomrule\n" \
-        "\t\\end{tabular}\n" \
-        "\\end{table}\n"
-    
-    return content
-
-# --- List Table Generator -----------------------------------------------------------------------------------------------------
-
-class ListTableDict(TypedDict):
-    table_properties: GeneralElementProperties
-    table_keys: list
-    table_data: list[dict]
-
-def Complex_List_Table(list_table_dict: ListTableDict) -> str:
-    # Table config entry
-    content = "\\begin{table} [h]\n" \
-        "\t\\caption{\n\t\t" + list_table_dict["table_properties"]["caption"] + "\n\t}\n" \
-        "\t\\label{tb:" + list_table_dict["table_properties"]["element_id"] + "}\n" \
-        "\t\\centering\n"    
-    content += "\t\\begin{tabular}{" + "c"*len(list_table_dict["table_data"][0]) + "}\n" \
-        "\t\t\\toprule\n"
-
-    # Table Header
-    content += "\t\t\\textbf{"
-    for i, key in enumerate(list_table_dict["table_keys"]):
-        if i > 0:
-            content += " & \\textbf{"
-        content += key + "}"
-    content += " \\\\\n" \
-        "\t\t\\midrule\n"
-
-    # Table content
-    for item in list_table_dict["table_data"]:
-        content += "\t\t"
-        for i, key in enumerate(list_table_dict["table_keys"]):
-            if i > 0:
-                content += " & "
-
-            if key in item:
-                content += str(item[key])
-        content += " \\\\\n"
-
-    # Closing table content
-    content += "\t\t\\bottomrule\n" \
-        "\t\\end{tabular}\n" \
-        "\\end{table}\n"
-    
-    return content
 
 # --- Confusion Matrix Generator -----------------------------------------------------------------------------------------------
 
@@ -439,29 +367,25 @@ if __name__ == "__main__":
         "Student_Name": "Jane Doe"
     }
 
-    provided_dataset_dict: KeyValueTableDict = {
-        "table_properties": {
-            "caption": "Properties of the provided dataset for reference.",
-            "element_id": "CwA_Provided_Properties",
-        },
-        "key_label": "Property",
-        "value_label": "Value",
-        "table_data": {
+    provided_dataset_dict: generators.tables.KeyValueTableProperties = {
+        "caption": "Properties of the provided dataset for reference.",
+        "label": "CwA_Provided_Properties",
+        "key_heading": "Property",
+        "value_heading": "Value",
+        "data": {
             "SNR (Approx.)": "60 dB",
-            "\# of Classes": 5,
+            "Number of Classes": 5,
             "Classification Status": "Unlabelled",
             "Sampling Rate": "25 kHz",
         }
     }
 
-    submission_data_dict: ListTableDict = {
-        "table_properties": {
-            "caption": """Submitted data properties for reference. As outlined in the coursework specification, this should include an Index and Class vector.
-                If you have labelled every identified pulse, you should expect the number of class entries to match the number of index entries in your submission data.""",
-            "element_id": "CwA_Submitted_Properties",
-        },
-        "table_keys": ["Name", "Data Type", "Data Shape"],
-        "table_data": [
+    submission_data_dict: generators.tables.DictionaryListTableProperties = {
+        "caption": "Submitted data properties for reference. As outlined in the coursework specification, this should include an Index and Class vector. \
+            If you have labelled every identified pulse, you should expect the number of class entries to match the number of index entries in your submission data.",
+        "label": "CwA_Submitted_Properties",
+        "key_whitelist": ["Name", "Data Type", "Data Shape"],
+        "data": [
             {
                 "Name": "Index",
                 "Data Type": "\\textless class `numpy.ndarray'\\textgreater",
@@ -475,14 +399,12 @@ if __name__ == "__main__":
         ],
     }
 
-    submission_index_performance_table: KeyValueTableDict = {
-        "table_properties": {
-            "caption": "Index identification performance, reported as precision and recall. In both cases, a value closer to 1.0 is better.",
-            "element_id": "CwA_Index_Perf",
-        },
-        "key_label": "Metric",
-        "value_label": "Value",
-        "table_data": {
+    submission_index_performance_table: generators.tables.KeyValueTableProperties = {
+        "caption": "Index identification performance, reported as precision and recall. In both cases, a value closer to 1.0 is better.",
+        "label": "CwA_Index_Perf",
+        "key_heading": "Metric",
+        "value_heading": "Value",
+        "data": {
             "Precision": "0.7854",
             "Recall": "0.8862",
         }
@@ -504,7 +426,7 @@ if __name__ == "__main__":
     }
 
     # Instantiate a simple test document
-    testBridge = TeXBridge("./example-templates/")
+    testBridge = TeXBridge("./exampleTemplates/")
 
     # Assemble document
     testBridge.add_template("header.tex")
@@ -512,11 +434,11 @@ if __name__ == "__main__":
     testBridge.add_template("titlePage.tex", generic_section_parameters)
     
     testBridge.add_template("datasetGeneral.tex", generic_section_parameters)
-    testBridge.document_buffer = testBridge.parse_complex("Provided_Dataset_Info_Table", Complex_Key_Value_Table, provided_dataset_dict)
-    testBridge.document_buffer = testBridge.parse_complex("Submission_Data_Properties_Table", Complex_List_Table, submission_data_dict)
+    testBridge.document_buffer = testBridge.parse_complex("Provided_Dataset_Info_Table", generators.tables.key_value_table, provided_dataset_dict)
+    testBridge.document_buffer = testBridge.parse_complex("Submission_Data_Properties_Table", generators.tables.dictionary_list_table, submission_data_dict)
     
     testBridge.add_template("datasetSubmission.tex", generic_section_parameters)
-    testBridge.document_buffer = testBridge.parse_complex("Submission_Index_Performance_Table", Complex_Key_Value_Table, submission_index_performance_table)
+    testBridge.document_buffer = testBridge.parse_complex("Submission_Index_Performance_Table", generators.tables.key_value_table, submission_index_performance_table)
     testBridge.document_buffer = testBridge.parse_complex("Confusion_Matrix", Complex_Confusion_Matrix, confusion_matrix_dict)
     testBridge.document_buffer = testBridge.parse_complex("Confusion_Matrix_Bad", Complex_Error_Message, error_message_test)
     
