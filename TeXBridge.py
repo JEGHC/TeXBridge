@@ -126,7 +126,7 @@ def Complex_Confusion_Matrix(confusion_matrix_dict: ConfusionMatrixDict) -> str:
         "\t\t\t\t\tcheck for value,\n" \
         "\t\t\t\t},\n" \
         "\t\t\t},\n" \
-        "\t\t\t% asign a value to the new style which is the threshold at which\n" \
+        "\t\t\t% assign a value to the new style which is the threshold at which\n" \
         "\t\t\t% the two style `small value' or `large value' are used\n" \
         "\t\t\tnodes near coords black white=" + str(max_class_value) + "/2,    % changed\n" \
         "\t\t\t% Note this should be max/2\n" \
@@ -153,7 +153,7 @@ def Complex_Confusion_Matrix(confusion_matrix_dict: ConfusionMatrixDict) -> str:
         "\t\\end{tikzpicture}\n"
         
     # add caption and label
-    content += "\t\caption{\n\t\t" + confusion_matrix_dict["figure_properties"]["caption"] + "\n\t}\n" \
+    content += "\t\\caption{\n\t\t" + confusion_matrix_dict["figure_properties"]["caption"] + "\n\t}\n" \
         "\t\\label{plt:" + confusion_matrix_dict["figure_properties"]["element_id"] + "}\n"
     
     # close figure
@@ -169,7 +169,7 @@ class ErrorMessageDict(TypedDict):
 
 def Complex_Error_Message(error_message_dict: ErrorMessageDict) -> str:
     content = "\\begin{description}\n" \
-	    "\t\\item[\color{red}{Error:}] " + error_message_dict["message"] + "\n" \
+	    "\t\\item[\\color{red}{Error:}] " + error_message_dict["message"] + "\n" \
         "\\end{description}\n"
     return content
 

@@ -1,3 +1,37 @@
 {
-    "python.analysis.typeCheckingMode": "basic"
+    "python.analysis.typeCheckingMode": "basic",
+    "cSpell.words": [
+        "addplot",
+        "batchmode",
+        "begingroup",
+        "bottomrule",
+        "endgroup",
+        "footnotesize",
+        "midrule",
+        "pdflatex",
+        "pgfkeys",
+        "pgfkeysalso",
+        "pgfmathfloatcreate",
+        "pgfmathfloatifflags",
+        "pgfmathparse",
+        "pgfmathprintnumber",
+        "pgfmathresult",
+        "pgfplots",
+        "pgfplotspointmeta",
+        "tenlargelimits",
+        "textbf",
+        "textgreater",
+        "textless",
+        "tikz",
+        "tikzpicture",
+        "toprule",
+        "txlabel",
+        "txtick",
+        "txticklabels",
+        "tylabel",
+        "tyshift",
+        "tyticklabels",
+        "xtick",
+        "ytick"
+    ]
 }
