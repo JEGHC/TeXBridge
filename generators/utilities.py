@@ -5,7 +5,7 @@
 #   Description:    Generators used to create custom LaTeX in the TeXBridge document buffer. 
 #       Supported table types are:
 #       - Blank: An empty generator, to allow clean removal of the placeholder.
-#       - Text Block: A generator that simply replaces the placeholder with the passed text. Text could be LaTeX lines.
+#       - Replace: A generator that simply replaces the placeholder with the passed text. Text could be LaTeX lines.
 #       - Error Message: A generator that creates a formatted error message to place into the document buffer.
 #
 #   Contributors:   Dr J. G-H-Cater
@@ -30,7 +30,8 @@ def blank(_: dict[None,None] = {}) -> str:
     """A generator that returns a blank string, to enable simple removal of generator placeholders.
 
     Args:
-        _ (dict[None,None], optional): An empty dictionary, to ensure that the generator meets the interface requirements. Defaults to {}.
+        _ (dict[None,None], optional): An empty dictionary, to ensure that the generator meets the interface requirements. \
+            Defaults to {}.
 
     Returns:
         str: A blank string ("") to go in the placeholders place, ready for insertion into a document.
@@ -38,34 +39,34 @@ def blank(_: dict[None,None] = {}) -> str:
     return ""
 
 
-# --- Text Block Generator -----------------------------------------------------------------------------------------------------
+# --- Replace Generator --------------------------------------------------------------------------------------------------------
 # The generator placeholder syntax is different to replacement placeholders. This generator allows the user to perform a 
 # standard replacement on a generator placeholder. It simply swaps the passed string into the buffer.
 
 # === Type Definitions ===
 
 ## Compulsory entires
-class TextBlockProperties(TypedDict):
-    """The datatype/dictionary structure expected by the text_block() generator function."""
-    text_block: str
-    """The text block (string) to replace the generator placeholder with."""
+class ReplacementProperties(TypedDict):
+    """The datatype/dictionary structure expected by the replace() generator function."""
+    text: str
+    """The string to replace the generator placeholder with."""
 
 
 # === Generator ===
 
-def text_block(text_block_properties: TextBlockProperties) -> str:
+def replace(replacement_properties: ReplacementProperties) -> str:
     """A generator that returns the passed string, enabling replacement of generator placeholders.
 
     The generator placeholder syntax is different to replacement placeholders. This generator allows the user to perform a 
     standard replacement on a generator placeholder. It simply swaps the passed string into the buffer.
 
     Args:
-        text_block_properties (TextBlockProperties): A dictionary of the form {"Text": str}.
+        replacement_properties (ReplacementProperties): A dictionary of the form {"text": str}.
 
     Returns:
         str: The text block that will replace the placeholder, ready for insertion into a document.
     """
-    return text_block_properties["text_block"]
+    return replacement_properties["text"]
 
 
 # --- Error Message ------------------------------------------------------------------------------------------------------------
