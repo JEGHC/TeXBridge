@@ -275,14 +275,14 @@ class TeXBridge:
 
         # Parse the temporary buffer with replacement dict. and add to document buffer
         if auto_parse:
-            self.document_buffer += self.parse_simple(replacement_dict, temp_buffer)
+            self.document_buffer += self.parse_replacement(replacement_dict, temp_buffer)
         else:
             self.document_buffer += temp_buffer
         return
 
 
-    def parse_simple(self, replacement_dict: dict, buffer: str | None = None) -> str:
-        # Default to work on self.document_buffer unless told otherwise
+    def parse_replacement(self, replacement_dict: dict, buffer: str | None = None) -> str:
+        # Defaults to work on self.document_buffer unless told otherwise
         if buffer is None:
             buffer = self.document_buffer
 
@@ -303,8 +303,8 @@ class TeXBridge:
         return buffer
 
 
-    def parse_complex(self, placeholder: str, complex_constructor, complex_dict, buffer: str | None = None) -> str:
-        # Default to work on self.document_buffer unless told otherwise
+    def parse_generator(self, placeholder: str, complex_constructor, complex_dict, buffer: str | None = None) -> str:
+        # Defaults to work on self.document_buffer unless told otherwise
         if buffer is None:
             buffer = self.document_buffer
 
@@ -434,13 +434,13 @@ if __name__ == "__main__":
     testBridge.add_template("titlePage.tex", generic_section_parameters)
     
     testBridge.add_template("datasetGeneral.tex", generic_section_parameters)
-    testBridge.document_buffer = testBridge.parse_complex("Provided_Dataset_Info_Table", generators.tables.key_value_table, provided_dataset_dict)
-    testBridge.document_buffer = testBridge.parse_complex("Submission_Data_Properties_Table", generators.tables.dictionary_list_table, submission_data_dict)
+    testBridge.document_buffer = testBridge.parse_generator("Provided_Dataset_Info_Table", generators.tables.key_value_table, provided_dataset_dict)
+    testBridge.document_buffer = testBridge.parse_generator("Submission_Data_Properties_Table", generators.tables.dictionary_list_table, submission_data_dict)
     
     testBridge.add_template("datasetSubmission.tex", generic_section_parameters)
-    testBridge.document_buffer = testBridge.parse_complex("Submission_Index_Performance_Table", generators.tables.key_value_table, submission_index_performance_table)
-    testBridge.document_buffer = testBridge.parse_complex("Confusion_Matrix", Complex_Confusion_Matrix, confusion_matrix_dict)
-    testBridge.document_buffer = testBridge.parse_complex("Confusion_Matrix_Bad", Complex_Error_Message, error_message_test)
+    testBridge.document_buffer = testBridge.parse_generator("Submission_Index_Performance_Table", generators.tables.key_value_table, submission_index_performance_table)
+    testBridge.document_buffer = testBridge.parse_generator("Confusion_Matrix", Complex_Confusion_Matrix, confusion_matrix_dict)
+    testBridge.document_buffer = testBridge.parse_generator("Confusion_Matrix_Bad", Complex_Error_Message, error_message_test)
     
     testBridge.add_template("footer.tex")
 
