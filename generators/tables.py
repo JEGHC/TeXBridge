@@ -9,14 +9,12 @@
 #           in the table. Keys form the columns and may be filtered.
 #
 #   Contributors:   Dr J. G-H-Cater
-#   Version:        1.1.21102023
+#   Version:        1.1.22102023
 #
 #   Dependencies:  
 #       
 #
 #   ToDo:
-#       - Finish writing dictionary_list_table() table content generation.
-#       - Compare dictionary_list_table() output against original.
 #       - Write some form of autotest for the table functions that could be added to github pre-receive hooks.
 ################################################################################################################################
 
@@ -118,7 +116,19 @@ class DictionaryListTableProperties(_DictionaryListTableProperties, total=False)
 # === Generator ===
 
 def dictionary_list_table(dictionary_list_table_properties: DictionaryListTableProperties) -> str:
-    # TODO: Docstring!
+    """Constructs a multi column table from a list of dictionaries, using each dictionary as a row in the table. 
+    
+    Table headers may be whitelisted, or all key values found in the first dictionary will be used. Blank or non
+    existent entires will result in empty table cells.
+
+    Args:
+        dictionary_list_table_properties (DictionaryListTableProperties): A list containing a dictionary for each row. \
+            Keys are used to determine the table column, while value determines the cell contents.
+
+
+    Returns:
+        str: LaXeX code for the generated dictionary list table, ready for insertion into a document.
+    """
 
     # Get default value for optional dictionary elements
     key_whitelist = dictionary_list_table_properties.get("key_whitelist", [k for k in dictionary_list_table_properties["data"][0]])
@@ -153,12 +163,3 @@ def dictionary_list_table(dictionary_list_table_properties: DictionaryListTableP
     )
     
     return content
-
-test: DictionaryListTableProperties = {
-    "caption": "Hello World!",
-    "data": [{"Test": 12, "Boo":"Wow!!", "Ah...":"No!"},{"Test": "1", "Boo":"Oh you!!", "Ah...":"Nope!"},{"Test": "No jumpscare!", "Ah...":"Nope!"}],
-    "key_whitelist": ["Test", "Boo"],
-    "label": "Some Label"
-}
-
-print(dictionary_list_table(test))
