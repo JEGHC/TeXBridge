@@ -39,7 +39,8 @@ def blank(_: dict[None,None] = {}) -> str:
 
 
 # --- Text Block Generator -----------------------------------------------------------------------------------------------------
-# A generator that swaps a passed string into the buffer.
+# The generator placeholder syntax is different to replacement placeholders. This generator allows the user to perform a 
+# standard replacement on a generator placeholder. It simply swaps the passed string into the buffer.
 
 # === Type Definitions ===
 
@@ -53,7 +54,10 @@ class TextBlockProperties(TypedDict):
 # === Generator ===
 
 def text_block(text_block_properties: TextBlockProperties) -> str:
-    """A generator that returns the passed string, enabling simple text block replacement of placeholders.
+    """A generator that returns the passed string, enabling replacement of generator placeholders.
+
+    The generator placeholder syntax is different to replacement placeholders. This generator allows the user to perform a 
+    standard replacement on a generator placeholder. It simply swaps the passed string into the buffer.
 
     Args:
         text_block_properties (TextBlockProperties): A dictionary of the form {"Text": str}.
