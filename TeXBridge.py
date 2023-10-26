@@ -226,7 +226,7 @@ class TeXBridge:
 if __name__ == "__main__":
     # Define data for test document
     generic_section_parameters: dict[str, Any] = {
-        "Section_Title": 12, 
+        "Section_Title": "Coursework Results", 
         "Section_Label": "CwA", 
         "Student_Name": "Jane Doe"
     }
@@ -288,18 +288,18 @@ if __name__ == "__main__":
     }
 
     # Instantiate a simple test document
-    testBridge = TeXBridge("./exampleTemplates/")
+    testBridge = TeXBridge("./docs/example_templates/")
 
     # Assemble document
     testBridge.add_template("header.tex")
     
-    testBridge.add_template("titlePage.tex", generic_section_parameters)
+    testBridge.add_template("title_page.tex", generic_section_parameters)
     
-    testBridge.add_template("datasetGeneral.tex", generic_section_parameters)
+    testBridge.add_template("dataset_general.tex", generic_section_parameters)
     testBridge.document_buffer = testBridge.parse_generator("Provided_Dataset_Info_Table", generators.tables.key_value_table, provided_dataset_dict)
     testBridge.document_buffer = testBridge.parse_generator("Submission_Data_Properties_Table", generators.tables.dictionary_list_table, submission_data_dict)
     
-    testBridge.add_template("datasetSubmission.tex", generic_section_parameters)
+    testBridge.add_template("dataset_submission.tex", generic_section_parameters)
     testBridge.document_buffer = testBridge.parse_generator("Submission_Index_Performance_Table", generators.tables.key_value_table, submission_index_performance_table)
     testBridge.document_buffer = testBridge.parse_generator("Confusion_Matrix", generators.plots.confusion_matrix, confusion_matrix_dict)
     testBridge.document_buffer = testBridge.parse_generator("Confusion_Matrix_Bad", generators.utilities.error_message, error_message_test)
