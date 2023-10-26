@@ -4,7 +4,7 @@
 #   Description:    
 #
 #   Contributors:   Dr J. G-H-Cater
-#   Version:        1.1.21102023
+#   Version:        1.1.21102026
 #
 #   Dependencies:   
 #
@@ -38,130 +38,6 @@ class TeXBridgePathError(Exception):
         TeXBridge.cache_log_msg(self.message)
         TeXBridge.save_log_cache()
         super().__init__(self.message, *args)
-
-# === Complex Element Generators ===============================================================================================
-
-class GeneralElementProperties(TypedDict):
-    caption: str
-    element_id: str
-
-# --- Confusion Matrix Generator -----------------------------------------------------------------------------------------------
-
-class ConfusionMatrixDict(TypedDict): 
-    figure_properties: GeneralElementProperties
-    confusion_matrix: list[list[int]]
-
-def Complex_Confusion_Matrix(confusion_matrix_dict: ConfusionMatrixDict) -> str:
-    # Calculate parameters for plot
-    actual_class_count = len(confusion_matrix_dict["confusion_matrix"])
-    predicted_class_count = len(confusion_matrix_dict["confusion_matrix"][0])
-    max_class_value = max(max(confusion_matrix_dict["confusion_matrix"]))
-
-    # open figure
-    content = "\\begin{figure}[h]\n" \
-        "\t\\centering\n" \
-        "\t\\begin{tikzpicture}\n" \
-        "\t\t\\begin{axis}[\n" \
-        "\t\t\txlabel=Predicted Class,\n" \
-        "\t\t\tylabel=Actual Class,\n"
-
-    # xtick settings
-    content += "\t\t\txticklabels={" + str(list(range(1,predicted_class_count+1))).strip("[]") + "},\n" \
-        "\t\t\txtick={0,...," + str(predicted_class_count - 1) + "},\n" \
-        "\t\t\txtick pos=right,\n" \
-        "\t\t\txlabel near ticks,\n"
-    
-    # ytick settings
-    content += "\t\t\tyticklabels={" + str(list(range(1,actual_class_count+1))).strip("[]") + "},\n" \
-        "\t\t\tytick={0,...," + str(actual_class_count - 1) + "},\n" \
-        "\t\t\tytick pos=left,\n"
-    
-    # remaining settings and text color macro
-    content += "\t\t\ttick align=outside,\n" \
-        "\t\t\tenlargelimits=false,\n" \
-        "\t\t\tnodes near coords={\\pgfmathprintnumber\\pgfplotspointmeta\\,},\n" \
-        "\t\t\t% ---------------------------------------------------------------------\n" \
-        "\t\t\t% show `nodes near coords' but adapt the style so that values\n" \
-        "\t\t\t% above a threshold get another style\n" \
-        "\t\t\t% (adapted from <http://tex.stackexchange.com/a/141006/95441>)\n" \
-        "\t\t\t% #1: the THRESHOLD after which we switch to a special display.\n" \
-        "\t\t\tnodes near coords black white/.style={\n" \
-        "\t\t\t\t% define the style of the nodes with 'small' values\n" \
-        "\t\t\t\tsmall value/.style={\n" \
-        "\t\t\t\t\tfont=\\footnotesize,\n" \
-        "\t\t\t\t\tyshift=-7pt,\n" \
-        "\t\t\t\t\ttext=black,\n" \
-        "\t\t\t\t},\n" \
-        "\t\t\t\t% define the style of the nodes with 'large' values\n" \
-        "\t\t\t\tlarge value/.style={\n" \
-        "\t\t\t\t\tfont=\\footnotesize,\n" \
-        "\t\t\t\t\tyshift=-7pt,\n" \
-        "\t\t\t\t\ttext=white,\n" \
-        "\t\t\t\t},\n" \
-        "\t\t\t\tevery node near coord/.style={\n" \
-        "\t\t\t\t\tcheck for value/.code={\n" \
-        "\t\t\t\t\t\t\\pgfmathfloatifflags{\\pgfplotspointmeta}{-1}{\n" \
-        "\t\t\t\t\t\t\t% If meta=-1, make the node a coordinate\n" \
-        "\t\t\t\t\t\t\t% (which doesn't have text)\n" \
-        "\t\t\t\t\t\t\t\\pgfkeys{/tikz/coordinate}\n" \
-        "\t\t\t\t\t\t}{\n" \
-        "\t\t\t\t\t\t\t\\begingroup\n" \
-        "\t\t\t\t\t\t\t% this group is merely to switch to FPU locally.\n" \
-        "\t\t\t\t\t\t\t\\pgfkeys{/pgf/fpu}\n" \
-        "\t\t\t\t\t\t\t\\pgfmathparse{\\pgfplotspointmeta<#1}\n" \
-        "\t\t\t\t\t\t\t\\global\\let\\result=\\pgfmathresult\n" \
-        "\t\t\t\t\t\t\t\\endgroup\n" \
-        "\t\t\t\t\t\t\t%\n" \
-        "\t\t\t\t\t\t\t\\pgfmathfloatcreate{1}{1.0}{0}\n" \
-        "\t\t\t\t\t\t\t\\let\\ONE=\\pgfmathresult\n" \
-        "\t\t\t\t\t\t\t\\ifx\\result\\ONE\n" \
-        "\t\t\t\t\t\t\t\t% our condition 'y < #1' is met.\n" \
-        "\t\t\t\t\t\t\t\t\\pgfkeysalso{/pgfplots/small value}\n" \
-        "\t\t\t\t\t\t\t\\else\n" \
-        "\t\t\t\t\t\t\t\t% ok, proceed as usual.\n" \
-        "\t\t\t\t\t\t\t\t\\pgfkeysalso{/pgfplots/large value}\n" \
-        "\t\t\t\t\t\t\t\\fi\n" \
-        "\t\t\t\t\t\t}\n" \
-        "\t\t\t\t\t},\n" \
-        "\t\t\t\t\tcheck for value,\n" \
-        "\t\t\t\t},\n" \
-        "\t\t\t},\n" \
-        "\t\t\t% assign a value to the new style which is the threshold at which\n" \
-        "\t\t\t% the two style `small value' or `large value' are used\n" \
-        "\t\t\tnodes near coords black white=" + str(max_class_value) + "/2,    % changed\n" \
-        "\t\t\t% Note this should be max/2\n" \
-        "\t\t\t% -----------------------------------------------------------------\n" \
-        "\t\t\t]\n"
-    
-    # open plot
-    content += "\t\t\t\\addplot[\n" \
-        "\t\t\tmatrix plot,\n" \
-        "\t\t\tmesh/cols=" + str(predicted_class_count) + ",\n" \
-        "\t\t\tpoint meta=explicit,draw=gray\n" \
-        "\t\t\t] table [meta=C] {\n" \
-        "\t\t\t\tx y C\n"
-
-    # plot data
-    for a, actual_class in enumerate(confusion_matrix_dict["confusion_matrix"]):
-        for p, predicted_class_count in enumerate(actual_class):
-            content += "\t\t\t\t" + str(p) + " " + str(a) + " " + str(predicted_class_count) + "\n"
-        content += "\n"
-
-    # close plot
-    content += "\t\t\t};\n" \
-        "\t\t\\end{axis}\n" \
-        "\t\\end{tikzpicture}\n"
-        
-    # add caption and label
-    content += "\t\\caption{\n\t\t" + confusion_matrix_dict["figure_properties"]["caption"] + "\n\t}\n" \
-        "\t\\label{plt:" + confusion_matrix_dict["figure_properties"]["element_id"] + "}\n"
-    
-    # close figure
-    content += "\\end{figure}\n"
-
-    # return generated string
-    return content
-
 
 # === Main TeXBridge Class =====================================================================================================
 
@@ -397,13 +273,11 @@ if __name__ == "__main__":
         }
     }
 
-    confusion_matrix_dict: ConfusionMatrixDict = {
-        "figure_properties": {
-            "caption": """Confusion matrix for the dataset 2 submission file. A good result should have most values sitting along the lead diagonal. 
+    confusion_matrix_dict: generators.plots.ConfusionMatrix = {
+        "caption": """Confusion matrix for the dataset 2 submission file. A good result should have most values sitting along the lead diagonal. 
                 The raw count has been used here instead of percentage to provide you with additional insight.""",
-            "element_id": "CwA_Confusion_Matrix"
-        },
-        "confusion_matrix": [[456,14,1,6,4],[50,419,1,1,14],[3,8,418,5,3],[10,10,209,232,10],[29,157,0,7,276]],
+        "label": "CwA_Confusion_Matrix",
+        "data": [[456,14,1,6,4],[50,419,1,1,14],[3,8,418,5,3],[10,10,209,232,10],[29,157,0,7,276],[456,14,1,6,4]],
     }
 
     error_message_test: generators.utilities.ErrorProperties = {
@@ -426,7 +300,7 @@ if __name__ == "__main__":
     
     testBridge.add_template("datasetSubmission.tex", generic_section_parameters)
     testBridge.document_buffer = testBridge.parse_generator("Submission_Index_Performance_Table", generators.tables.key_value_table, submission_index_performance_table)
-    testBridge.document_buffer = testBridge.parse_generator("Confusion_Matrix", Complex_Confusion_Matrix, confusion_matrix_dict)
+    testBridge.document_buffer = testBridge.parse_generator("Confusion_Matrix", generators.plots.confusion_matrix, confusion_matrix_dict)
     testBridge.document_buffer = testBridge.parse_generator("Confusion_Matrix_Bad", generators.utilities.error_message, error_message_test)
     
     testBridge.add_template("footer.tex")
