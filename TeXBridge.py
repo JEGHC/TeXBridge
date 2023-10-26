@@ -3,19 +3,24 @@
 #   Summary:        
 #   Description:    
 #
-#   Contributors:   Jonathan G-H-Cater
-#   Version:        1.1.21102023
+#   Contributors:   Dr J. G-H-Cater
+#   Version:        1.1.21102026
 #
 #   Dependencies:   
 #
 #   ToDo:
 #       - Add DocStrings and DocTest to all functions
-#       - Add Generator Header functions to ensure that the correct LaTeX libraries are placed in the header.
+#       - Either:
+#           - Add Generator Header functions to ensure that the correct LaTeX libraries are placed in the header.
+#           - Or add dependencies to readme to ensure that people know what needs to be in their header file.
+#           - If latter - maybe make a generator that puts all dependencies in for lazy use.
 ################################################################################################################################
 
 from pathlib import Path
-from typing import TypedDict
-import os, re
+from typing import Any
+from re import findall
+import os
+import generators
 
 # === Functional Toolkit =======================================================================================================
 
@@ -33,216 +38,6 @@ class TeXBridgePathError(Exception):
         TeXBridge.cache_log_msg(self.message)
         TeXBridge.save_log_cache()
         super().__init__(self.message, *args)
-
-# === Complex Element Generators ===============================================================================================
-
-class GeneralElementProperties(TypedDict):
-    caption: str
-    element_id: str
-
-# --- Key Value Table Generator ------------------------------------------------------------------------------------------------
-
-class KeyValueTableDict(TypedDict):
-    key_label: str
-    value_label: str
-    table_properties: GeneralElementProperties
-    table_data: dict
-
-def Complex_Key_Value_Table(key_value_table_dict: KeyValueTableDict) -> str:
-    # Table header entry
-    content = "\\begin{table} [h]\n" \
-        "\t\\caption{" + key_value_table_dict["table_properties"]["caption"] + "}\n" \
-        "\t\\label{tb:" + key_value_table_dict["table_properties"]["element_id"] + "}\n" \
-        "\t\\centering\n" \
-        "\t\\begin{tabular}{lc}\n" \
-        "\t\t\\toprule\n" \
-        "\t\t\\textbf{" + key_value_table_dict["key_label"] + "} & \\textbf{" + key_value_table_dict["value_label"] + "} \t\\\\ \n" \
-        "\t\t\\midrule\n"
-
-    # Table contents
-    for item in key_value_table_dict["table_data"]:
-        content += "\t\t" + str(item) + "\t& " + str(key_value_table_dict["table_data"][item]) + " \t\\\\\n"
-
-    # Table footer entry
-    content += "\t\t\\bottomrule\n" \
-        "\t\\end{tabular}\n" \
-        "\\end{table}\n"
-    
-    return content
-
-# --- List Table Generator -----------------------------------------------------------------------------------------------------
-
-class ListTableDict(TypedDict):
-    table_properties: GeneralElementProperties
-    table_keys: list
-    table_data: list[dict]
-
-def Complex_List_Table(list_table_dict: ListTableDict) -> str:
-    # Table config entry
-    content = "\\begin{table} [h]\n" \
-        "\t\\caption{\n\t\t" + list_table_dict["table_properties"]["caption"] + "\n\t}\n" \
-        "\t\\label{tb:" + list_table_dict["table_properties"]["element_id"] + "}\n" \
-        "\t\\centering\n"    
-    content += "\t\\begin{tabular}{" + "c"*len(list_table_dict["table_data"][0]) + "}\n" \
-        "\t\t\\toprule\n"
-
-    # Table Header
-    content += "\t\t\\textbf{"
-    for i, key in enumerate(list_table_dict["table_keys"]):
-        if i > 0:
-            content += " & \\textbf{"
-        content += key + "}"
-    content += " \\\\\n" \
-        "\t\t\\midrule\n"
-
-    # Table content
-    for item in list_table_dict["table_data"]:
-        content += "\t\t"
-        for i, key in enumerate(list_table_dict["table_keys"]):
-            if i > 0:
-                content += " & "
-
-            if key in item:
-                content += str(item[key])
-        content += " \\\\\n"
-
-    # Closing table content
-    content += "\t\t\\bottomrule\n" \
-        "\t\\end{tabular}\n" \
-        "\\end{table}\n"
-    
-    return content
-
-# --- Confusion Matrix Generator -----------------------------------------------------------------------------------------------
-
-class ConfusionMatrixDict(TypedDict): 
-    figure_properties: GeneralElementProperties
-    confusion_matrix: list[list[int]]
-
-def Complex_Confusion_Matrix(confusion_matrix_dict: ConfusionMatrixDict) -> str:
-    # Calculate parameters for plot
-    actual_class_count = len(confusion_matrix_dict["confusion_matrix"])
-    predicted_class_count = len(confusion_matrix_dict["confusion_matrix"][0])
-    max_class_value = max(max(confusion_matrix_dict["confusion_matrix"]))
-
-    # open figure
-    content = "\\begin{figure}[h]\n" \
-        "\t\\centering\n" \
-        "\t\\begin{tikzpicture}\n" \
-        "\t\t\\begin{axis}[\n" \
-        "\t\t\txlabel=Predicted Class,\n" \
-        "\t\t\tylabel=Actual Class,\n"
-
-    # xtick settings
-    content += "\t\t\txticklabels={" + str(list(range(1,predicted_class_count+1))).strip("[]") + "},\n" \
-        "\t\t\txtick={0,...," + str(predicted_class_count - 1) + "},\n" \
-        "\t\t\txtick pos=right,\n" \
-        "\t\t\txlabel near ticks,\n"
-    
-    # ytick settings
-    content += "\t\t\tyticklabels={" + str(list(range(1,actual_class_count+1))).strip("[]") + "},\n" \
-        "\t\t\tytick={0,...," + str(actual_class_count - 1) + "},\n" \
-        "\t\t\tytick pos=left,\n"
-    
-    # remaining settings and text color macro
-    content += "\t\t\ttick align=outside,\n" \
-        "\t\t\tenlargelimits=false,\n" \
-        "\t\t\tnodes near coords={\\pgfmathprintnumber\\pgfplotspointmeta\\,},\n" \
-        "\t\t\t% ---------------------------------------------------------------------\n" \
-        "\t\t\t% show `nodes near coords' but adapt the style so that values\n" \
-        "\t\t\t% above a threshold get another style\n" \
-        "\t\t\t% (adapted from <http://tex.stackexchange.com/a/141006/95441>)\n" \
-        "\t\t\t% #1: the THRESHOLD after which we switch to a special display.\n" \
-        "\t\t\tnodes near coords black white/.style={\n" \
-        "\t\t\t\t% define the style of the nodes with 'small' values\n" \
-        "\t\t\t\tsmall value/.style={\n" \
-        "\t\t\t\t\tfont=\\footnotesize,\n" \
-        "\t\t\t\t\tyshift=-7pt,\n" \
-        "\t\t\t\t\ttext=black,\n" \
-        "\t\t\t\t},\n" \
-        "\t\t\t\t% define the style of the nodes with 'large' values\n" \
-        "\t\t\t\tlarge value/.style={\n" \
-        "\t\t\t\t\tfont=\\footnotesize,\n" \
-        "\t\t\t\t\tyshift=-7pt,\n" \
-        "\t\t\t\t\ttext=white,\n" \
-        "\t\t\t\t},\n" \
-        "\t\t\t\tevery node near coord/.style={\n" \
-        "\t\t\t\t\tcheck for value/.code={\n" \
-        "\t\t\t\t\t\t\\pgfmathfloatifflags{\\pgfplotspointmeta}{-1}{\n" \
-        "\t\t\t\t\t\t\t% If meta=-1, make the node a coordinate\n" \
-        "\t\t\t\t\t\t\t% (which doesn't have text)\n" \
-        "\t\t\t\t\t\t\t\\pgfkeys{/tikz/coordinate}\n" \
-        "\t\t\t\t\t\t}{\n" \
-        "\t\t\t\t\t\t\t\\begingroup\n" \
-        "\t\t\t\t\t\t\t% this group is merely to switch to FPU locally.\n" \
-        "\t\t\t\t\t\t\t\\pgfkeys{/pgf/fpu}\n" \
-        "\t\t\t\t\t\t\t\\pgfmathparse{\\pgfplotspointmeta<#1}\n" \
-        "\t\t\t\t\t\t\t\\global\\let\\result=\\pgfmathresult\n" \
-        "\t\t\t\t\t\t\t\\endgroup\n" \
-        "\t\t\t\t\t\t\t%\n" \
-        "\t\t\t\t\t\t\t\\pgfmathfloatcreate{1}{1.0}{0}\n" \
-        "\t\t\t\t\t\t\t\\let\\ONE=\\pgfmathresult\n" \
-        "\t\t\t\t\t\t\t\\ifx\\result\\ONE\n" \
-        "\t\t\t\t\t\t\t\t% our condition 'y < #1' is met.\n" \
-        "\t\t\t\t\t\t\t\t\\pgfkeysalso{/pgfplots/small value}\n" \
-        "\t\t\t\t\t\t\t\\else\n" \
-        "\t\t\t\t\t\t\t\t% ok, proceed as usual.\n" \
-        "\t\t\t\t\t\t\t\t\\pgfkeysalso{/pgfplots/large value}\n" \
-        "\t\t\t\t\t\t\t\\fi\n" \
-        "\t\t\t\t\t\t}\n" \
-        "\t\t\t\t\t},\n" \
-        "\t\t\t\t\tcheck for value,\n" \
-        "\t\t\t\t},\n" \
-        "\t\t\t},\n" \
-        "\t\t\t% asign a value to the new style which is the threshold at which\n" \
-        "\t\t\t% the two style `small value' or `large value' are used\n" \
-        "\t\t\tnodes near coords black white=" + str(max_class_value) + "/2,    % changed\n" \
-        "\t\t\t% Note this should be max/2\n" \
-        "\t\t\t% -----------------------------------------------------------------\n" \
-        "\t\t\t]\n"
-    
-    # open plot
-    content += "\t\t\t\\addplot[\n" \
-        "\t\t\tmatrix plot,\n" \
-        "\t\t\tmesh/cols=" + str(predicted_class_count) + ",\n" \
-        "\t\t\tpoint meta=explicit,draw=gray\n" \
-        "\t\t\t] table [meta=C] {\n" \
-        "\t\t\t\tx y C\n"
-
-    # plot data
-    for a, actual_class in enumerate(confusion_matrix_dict["confusion_matrix"]):
-        for p, predicted_class_count in enumerate(actual_class):
-            content += "\t\t\t\t" + str(p) + " " + str(a) + " " + str(predicted_class_count) + "\n"
-        content += "\n"
-
-    # close plot
-    content += "\t\t\t};\n" \
-        "\t\t\\end{axis}\n" \
-        "\t\\end{tikzpicture}\n"
-        
-    # add caption and label
-    content += "\t\caption{\n\t\t" + confusion_matrix_dict["figure_properties"]["caption"] + "\n\t}\n" \
-        "\t\\label{plt:" + confusion_matrix_dict["figure_properties"]["element_id"] + "}\n"
-    
-    # close figure
-    content += "\\end{figure}\n"
-
-    # return generated string
-    return content
-
-# --- Error Message ------------------------------------------------------------------------------------------------------------
-
-class ErrorMessageDict(TypedDict):
-    message: str
-
-def Complex_Error_Message(error_message_dict: ErrorMessageDict) -> str:
-    content = "\\begin{description}\n" \
-	    "\t\\item[\color{red}{Error:}] " + error_message_dict["message"] + "\n" \
-        "\\end{description}\n"
-    return content
-
-def Complex_Blank(_: dict) -> str:
-    return ""
 
 # === Main TeXBridge Class =====================================================================================================
 
@@ -323,7 +118,7 @@ class TeXBridge:
         return
         
 
-    def add_template(self, template_name, replacement_dict: dict = {}, auto_parse: bool = True) -> None:
+    def add_template(self, template_name, replacement_dict: dict[str, Any] = {}, auto_parse: bool = True) -> None:
         # Check if template of given name exists in template_folder.
         if not Path(self.template_folder + template_name).exists():
             # If not... save document buffer to file 
@@ -343,26 +138,26 @@ class TeXBridge:
 
         # Parse the temporary buffer with replacement dict. and add to document buffer
         if auto_parse:
-            self.document_buffer += self.parse_simple(replacement_dict, temp_buffer)
+            self.document_buffer += self.parse_replacement(replacement_dict, temp_buffer)
         else:
             self.document_buffer += temp_buffer
         return
 
 
-    def parse_simple(self, replacement_dict: dict, buffer: str | None = None) -> str:
-        # Default to work on self.document_buffer unless told otherwise
+    def parse_replacement(self, replacement_dictionary: dict, buffer: str | None = None) -> str:
+        # Defaults to work on self.document_buffer unless told otherwise
         if buffer is None:
             buffer = self.document_buffer
 
         # Search buffer for placeholders denoted with "<XXX>" syntax.
         # Converts to sets to remove duplicate entries
         # Regex: Searches for <XXX> pattern, while excluding <<XXX>> patterns
-        placeholders = set(re.findall(r"(?<!<)<[\w\s]*>(?!>)", buffer))
+        placeholders = set(findall(r"(?<!<)<[\w\s]*>(?!>)", buffer))
 
         # Step through each placeholder and replace using the replacement dictionary where available
         for placeholder in placeholders:
-            if placeholder.strip("<>") in replacement_dict:
-                buffer = buffer.replace(placeholder, replacement_dict[placeholder.strip("<>")])
+            if placeholder.strip("<>") in replacement_dictionary:
+                buffer = buffer.replace(placeholder, str(replacement_dictionary[placeholder.strip("<>")]))
             else:
                 # Record if placeholder is not found in dictionary
                 self.cache_log_msg("Warn: Placeholder", placeholder.strip("<>"), "not found in provided replacement dictionary.")
@@ -371,13 +166,13 @@ class TeXBridge:
         return buffer
 
 
-    def parse_complex(self, placeholder: str, complex_constructor, complex_dict, buffer: str | None = None) -> str:
-        # Default to work on self.document_buffer unless told otherwise
+    def parse_generator(self, placeholder: str, generator_function, generator_properties_dictionary, buffer: str | None = None) -> str:
+        # Defaults to work on self.document_buffer unless told otherwise
         if buffer is None:
             buffer = self.document_buffer
 
         # Run complex constructor to generate the LaTeX to insert.
-        content = complex_constructor(complex_dict)
+        content = generator_function(generator_properties_dictionary)
 
         # Replace all instances of the placeholder with the the constructed content.
         buffer = buffer.replace("<<" + placeholder + ">>", content)
@@ -429,35 +224,31 @@ class TeXBridge:
 
 if __name__ == "__main__":
     # Define data for test document
-    generic_section_parameters = {
-        "Section_Title": "Coursework A", 
+    generic_section_parameters: dict[str, Any] = {
+        "Section_Title": "Coursework Results", 
         "Section_Label": "CwA", 
         "Student_Name": "Jane Doe"
     }
 
-    provided_dataset_dict: KeyValueTableDict = {
-        "table_properties": {
-            "caption": "Properties of the provided dataset for reference.",
-            "element_id": "CwA_Provided_Properties",
-        },
-        "key_label": "Property",
-        "value_label": "Value",
-        "table_data": {
+    provided_dataset_dict: generators.tables.KeyValueTableProperties = {
+        "caption": "Properties of the provided dataset for reference.",
+        "label": "CwA_Provided_Properties",
+        "key_heading": "Property",
+        "value_heading": "Value",
+        "data": {
             "SNR (Approx.)": "60 dB",
-            "\# of Classes": 5,
+            "Number of Classes": 5,
             "Classification Status": "Unlabelled",
             "Sampling Rate": "25 kHz",
         }
     }
 
-    submission_data_dict: ListTableDict = {
-        "table_properties": {
-            "caption": """Submitted data properties for reference. As outlined in the coursework specification, this should include an Index and Class vector.
-                If you have labelled every identified pulse, you should expect the number of class entries to match the number of index entries in your submission data.""",
-            "element_id": "CwA_Submitted_Properties",
-        },
-        "table_keys": ["Name", "Data Type", "Data Shape"],
-        "table_data": [
+    submission_data_dict: generators.tables.DictionaryListTableProperties = {
+        "caption": "Submitted data properties for reference. As outlined in the coursework specification, this should include an Index and Class vector. \
+            If you have labelled every identified pulse, you should expect the number of class entries to match the number of index entries in your submission data.",
+        "label": "CwA_Submitted_Properties",
+        "key_whitelist": ["Name", "Data Type", "Data Shape"],
+        "data": [
             {
                 "Name": "Index",
                 "Data Type": "\\textless class `numpy.ndarray'\\textgreater",
@@ -471,50 +262,46 @@ if __name__ == "__main__":
         ],
     }
 
-    submission_index_performance_table: KeyValueTableDict = {
-        "table_properties": {
-            "caption": "Index identification performance, reported as precision and recall. In both cases, a value closer to 1.0 is better.",
-            "element_id": "CwA_Index_Perf",
-        },
-        "key_label": "Metric",
-        "value_label": "Value",
-        "table_data": {
+    submission_index_performance_table: generators.tables.KeyValueTableProperties = {
+        "caption": "Index identification performance, reported as precision and recall. In both cases, a value closer to 1.0 is better.",
+        "label": "CwA_Index_Perf",
+        "key_heading": "Metric",
+        "value_heading": "Value",
+        "data": {
             "Precision": "0.7854",
             "Recall": "0.8862",
         }
     }
 
-    confusion_matrix_dict: ConfusionMatrixDict = {
-        "figure_properties": {
-            "caption": """Confusion matrix for the dataset 2 submission file. A good result should have most values sitting along the lead diagonal. 
+    confusion_matrix_dict: generators.plots.ConfusionMatrix = {
+        "caption": """Confusion matrix for the dataset 2 submission file. A good result should have most values sitting along the lead diagonal. 
                 The raw count has been used here instead of percentage to provide you with additional insight.""",
-            "element_id": "CwA_Confusion_Matrix"
-        },
-        "confusion_matrix": [[456,14,1,6,4],[50,419,1,1,14],[3,8,418,5,3],[10,10,209,232,10],[29,157,0,7,276]],
+        "label": "CwA_Confusion_Matrix",
+        "data": [[456,14,1,6,4],[50,419,1,1,14],[3,8,418,5,3],[10,10,209,232,10],[29,157,0,7,276],[456,14,1,6,4]],
     }
 
-    error_message_test: ErrorMessageDict = {
+    error_message_test: generators.utilities.ErrorProperties = {
         "message": """The file was either missing or did not contain the vectors as described in the coursework specification. 
             Please check both table \\ref{tb:CwA_Submitted_Properties} and your submitted file for more insight into the issue. 
             Each `.mat' submission file should contain both an `Index' and a `Class' vector. These vector names are cases sensitive!"""
     }
 
     # Instantiate a simple test document
-    testBridge = TeXBridge("./example-templates/")
+    testBridge = TeXBridge("./docs/example_templates/")
 
     # Assemble document
     testBridge.add_template("header.tex")
     
-    testBridge.add_template("titlePage.tex", generic_section_parameters)
+    testBridge.add_template("title_page.tex", generic_section_parameters)
     
-    testBridge.add_template("datasetGeneral.tex", generic_section_parameters)
-    testBridge.document_buffer = testBridge.parse_complex("Provided_Dataset_Info_Table", Complex_Key_Value_Table, provided_dataset_dict)
-    testBridge.document_buffer = testBridge.parse_complex("Submission_Data_Properties_Table", Complex_List_Table, submission_data_dict)
+    testBridge.add_template("dataset_general.tex", generic_section_parameters)
+    testBridge.document_buffer = testBridge.parse_generator("Provided_Dataset_Info_Table", generators.tables.key_value_table, provided_dataset_dict)
+    testBridge.document_buffer = testBridge.parse_generator("Submission_Data_Properties_Table", generators.tables.dictionary_list_table, submission_data_dict)
     
-    testBridge.add_template("datasetSubmission.tex", generic_section_parameters)
-    testBridge.document_buffer = testBridge.parse_complex("Submission_Index_Performance_Table", Complex_Key_Value_Table, submission_index_performance_table)
-    testBridge.document_buffer = testBridge.parse_complex("Confusion_Matrix", Complex_Confusion_Matrix, confusion_matrix_dict)
-    testBridge.document_buffer = testBridge.parse_complex("Confusion_Matrix_Bad", Complex_Error_Message, error_message_test)
+    testBridge.add_template("dataset_submission.tex", generic_section_parameters)
+    testBridge.document_buffer = testBridge.parse_generator("Submission_Index_Performance_Table", generators.tables.key_value_table, submission_index_performance_table)
+    testBridge.document_buffer = testBridge.parse_generator("Confusion_Matrix", generators.plots.confusion_matrix, confusion_matrix_dict)
+    testBridge.document_buffer = testBridge.parse_generator("Confusion_Matrix_Bad", generators.utilities.error_message, error_message_test)
     
     testBridge.add_template("footer.tex")
 

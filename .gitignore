@@ -2,3 +2,4 @@
 *.log
 *.synctex.gz
 temp/*
+__pycache__
