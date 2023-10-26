@@ -18,8 +18,9 @@
 ################################################################################################################################
 
 from pathlib import Path
-from typing import TypedDict
-import os, re
+from typing import Any
+from re import findall
+import os
 import generators
 
 # === Functional Toolkit =======================================================================================================
@@ -118,7 +119,7 @@ class TeXBridge:
         return
         
 
-    def add_template(self, template_name, replacement_dict: dict = {}, auto_parse: bool = True) -> None:
+    def add_template(self, template_name, replacement_dict: dict[str, Any] = {}, auto_parse: bool = True) -> None:
         # Check if template of given name exists in template_folder.
         if not Path(self.template_folder + template_name).exists():
             # If not... save document buffer to file 
@@ -152,12 +153,12 @@ class TeXBridge:
         # Search buffer for placeholders denoted with "<XXX>" syntax.
         # Converts to sets to remove duplicate entries
         # Regex: Searches for <XXX> pattern, while excluding <<XXX>> patterns
-        placeholders = set(re.findall(r"(?<!<)<[\w\s]*>(?!>)", buffer))
+        placeholders = set(findall(r"(?<!<)<[\w\s]*>(?!>)", buffer))
 
         # Step through each placeholder and replace using the replacement dictionary where available
         for placeholder in placeholders:
             if placeholder.strip("<>") in replacement_dictionary:
-                buffer = buffer.replace(placeholder, replacement_dictionary[placeholder.strip("<>")])
+                buffer = buffer.replace(placeholder, str(replacement_dictionary[placeholder.strip("<>")]))
             else:
                 # Record if placeholder is not found in dictionary
                 self.cache_log_msg("Warn: Placeholder", placeholder.strip("<>"), "not found in provided replacement dictionary.")
@@ -224,8 +225,8 @@ class TeXBridge:
 
 if __name__ == "__main__":
     # Define data for test document
-    generic_section_parameters = {
-        "Section_Title": "Coursework A", 
+    generic_section_parameters: dict[str, Any] = {
+        "Section_Title": 12, 
         "Section_Label": "CwA", 
         "Student_Name": "Jane Doe"
     }
