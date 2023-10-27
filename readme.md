@@ -1,18 +1,25 @@
 # Summary
 
 TeXBridge is a Python-LaTeX templateing library and workflow designed to support rapid production of data-driven LaTeX documents from Python.
-It uses a mix a LaTeX template snippets, and python generator functions to create a document buffer that may be exported as either LaTeX files or compiled PDF documents. 
+It uses a mix of LaTeX template snippets and python-based LaTeX-generator functions to create a document buffer that may be exported as either raw LaTeX files or compiled PDF documents. 
 
-**TeX Engine Note:** For compiled PDF documents, this library currently uses `pdflatex` - support for alternative TeX engines may be added at a later date. If you wish to use this library with an alternative TeX command, you can export the document buffer to a .TeX file and then call your chosen TeX engine from your Python script.
+**TeX Engine Note:** For compiled PDF documents, this library currently uses `pdflatex` - native support for alternative TeX engines may be added at a later date. If you wish to use this library with an alternative TeX command, you can export the document buffer to a .TeX file and then call your chosen TeX engine from your Python script.
 
-Data and LaTeX elements may be added to the document using two different placeholder replacement schemes. 
-In simple replacement, the placeholder keys are replaced using a dictionary key lookup. 
-In complex replacement, a custom python function may be used alongside a data dictionary to generate more complex LaTeX elements.
-Simple keyword placeholder replacement may be performed manually or automatically as each template is loaded, while complex replacement always requires manual calling.
+Data and additional LaTeX elements may be added to the document using one of two different placeholder replacement schemes:
+
+- In **simple replacement**, the placeholder keys are replaced using a dictionary key lookup. 
+The code will simply attempt to replace any placeholders found within the LaTeX document with the contents of the replacement dictionary, using the placeholder text as the dictionary key.
+
+- In **generator replacement**, a custom python function may be used alongside a data dictionary to generate more complex LaTeX elements. 
+While you can [create your own generator function](#making-custom-generators), TeXBridge includes a handful of useful generator functions to get you started. 
+
+The simple keyword placeholder replacement may be performed manually or automatically as each template is loaded, while complex replacement must always be called manually after a template has been imported into the document buffer.
+
+The general elements that form a TeXBridge project pipeline are shown below, as follows:
 
 ![High level workflow, showing how python data and LaTeX Template Snippets are brought together in the TeXBridge class to generate a PDF output.](./docs/HighLevelWorkflow.png)
 
-**Note:** It is worth mentioning that this library was created in a rush to meet a specific need. As a result you may find that it is not fully optimised. Should you wish to contribute to the project, please see the [contributing section](#contributing) of this readme.
+<!-- **Note:** It is worth mentioning that this library was created on the side to meet a specific need. As a result you may find that it is not fully optimised or as flexible as you may desire. Should you wish to contribute to the project, please see the [contributing section](#contributing) of this readme. -->
 
 ## The TeXBridge Workflow
 
