@@ -13,35 +13,39 @@ The code will simply attempt to replace any placeholders found within the LaTeX 
 - In **generator replacement**, a custom python function may be used alongside a data dictionary to generate more complex LaTeX elements. 
 While you can [create your own generator function](#making-custom-generators), TeXBridge includes a handful of useful generator functions to get you started. 
 
-The simple keyword placeholder replacement may be performed manually or automatically as each template is loaded, while complex replacement must always be called manually after a template has been imported into the document buffer.
+The simple replacement parse may be performed manually or automatically as each template is loaded, while complex replacement must always be called manually after a template has been imported into the document buffer.
 
 The general elements that form a TeXBridge project pipeline are shown below, as follows:
 
 ![High level workflow, showing how python data and LaTeX Template Snippets are brought together in the TeXBridge class to generate a PDF output.](./docs/HighLevelWorkflow.png)
 
-<!-- **Note:** It is worth mentioning that this library was created on the side to meet a specific need. As a result you may find that it is not fully optimised or as flexible as you may desire. Should you wish to contribute to the project, please see the [contributing section](#contributing) of this readme. -->
-
 ## The TeXBridge Workflow
 
-This project is intended to accelerate the production of PDF files from Python. It was originally designed to support rapid online feedback from automated marking solutions. In an effort to maintain a simple yet rapid design process, it uses a mix of custom python generators, and simple text keyword replacement to add context and data to LaTeX templates.
+This project is intended to accelerate the production of PDF files from Python. It was originally designed to support rapid online feedback from automated marking solutions for university assignments. In an effort to maintain a simple yet rapid design process, it uses a mix of custom python generators, and simple text keyword replacement to add context and data to pre-made LaTeX templates.
 
 The standard workflow is therefore made of several key steps: 
-1. Build the LaTeX template files (wholesale or as snippets) for your use case, placing placeholders for any elements that you wish the python script to replace.
-1. Instantiate the `TeXBridge` class in your code, configuring the latex Template folder location for your project (the class assumes that all templates needed will be provided here).
-1. Use the `TeXBridge` object to construct your document buffer from the templates, using a mix of simple (word replacement) and complex (LaTeX Generation) parsing to replace the placeholders as needed.
+1. Build the LaTeX template files for your use case (wholesale or as snippets), placing placeholders for any elements that you wish the python script to replace.
+1. Instantiate the `TeXBridge` class in your code, configuring the latex template folder location for your project (the class assumes that all templates needed will be provided here).
+1. Use a `TeXBridge` object to construct your document buffer from the templates, using a mix of simple (word replacement) and complex (LaTeX Generation) parsing to replace the placeholders as needed.
 1. Export the buffer as either a `.TeX` file or compiled `.PDF` file using `TeXBridge.save_buffer(...)` or `TeXBridge.compile(...)` respectively.
 
-**Note:** You may choose to build custom generator functions, if the built in ones are insufficient. These functions can then be passed to the complex parser for consumption.
+**Note:** You may choose to [build custom generator functions](#making-custom-generators), if the [built-in generators](#generators) are insufficient. These functions can then be passed to the complex parser for consumption.
 
-### Making Templates
+### Example Project
 
-[TODO]
+An example set of template files and python script may be found in `./docs/example_templates/*` and `./docs/example.py`. Running this file will result in an output generated at `./temp/TeXBridge/*`. This will include both an example `.tex` file and the resulting `.pdf`. This example uses a lot of static data, but will hopefully show the key function of the TeXBridge class.
+
+### Templates
+
+[TODO - From here]
 
 ### Using the TeXBridge Class
 
 Once you have constructed your templates and any additional generator functions, you may then use the TeXBridge class to construct your document. This process will be somewhat specific to your use case, however below is an example flowchart that may be used for standard document creation.
 
 ![Python workflow for TeXBridge, showing how the add_template(), parse_complex() and compile() functions may be used with other external files and data to construct a PDF file.](./docs/IntendedClassUsage.png)
+
+[TODO example code?]
 
 #### TeXBridge Properties
 
