@@ -3,7 +3,7 @@
 TeXBridge is a Python-LaTeX templateing library and workflow designed to support rapid production of data-driven LaTeX documents from Python.
 It uses a mix of LaTeX template snippets and python-based LaTeX-generator functions to create a document buffer that may be exported as either raw LaTeX files or compiled PDF documents. 
 
-> **TeX Engine for Compiling**
+> **TeX Engine for Compiling:**
 > For compiled PDF documents, this library currently uses `pdflatex` - native support for alternative TeX engines may be added at a later date. If you wish to use this library with an alternative TeX command, you can export the document buffer to a .TeX file and then call your chosen TeX engine from your Python script.
 
 Data and additional LaTeX elements may be added to the document using one of two different placeholder replacement schemes:
@@ -20,7 +20,7 @@ The general elements that form a TeXBridge project pipeline are shown below, as 
 
 ![High level workflow, showing how python data and LaTeX Template Snippets are brought together in the TeXBridge class to generate a PDF output.](./docs/HighLevelWorkflow.png)
 
-## The TeXBridge Workflow
+# The TeXBridge Workflow
 
 This project is intended to accelerate the production of PDF files from Python. It was originally designed to support rapid online feedback from automated marking solutions for university assignments. In an effort to maintain a simple yet rapid design process, it uses a mix of custom python generators, and simple text keyword replacement to add context and data to pre-made LaTeX templates.
 
@@ -30,18 +30,70 @@ The standard workflow is therefore made of several key steps:
 1. Use a `TeXBridge` object to construct your document buffer from the templates, using a mix of simple (word replacement) and complex (LaTeX Generation) parsing to replace the placeholders as needed.
 1. Export the buffer as either a `.TeX` file or compiled `.PDF` file using `TeXBridge.save_buffer(...)` or `TeXBridge.compile(...)` respectively.
 
-> **NOTE**
+> **Note - Custom Generators:**
 > You may choose to [build custom generator functions](#making-custom-generators) if the [built-in generators](#generators) are insufficient. These functions can then be passed to the complex parser for consumption.
 
-### Example Project
+## Example Project
 
 An example set of template files and python script may be found in `./docs/example_templates/*` and `./docs/example.py`. Running this file will result in an output generated at `./temp/TeXBridge/*`. This will include both an example `.tex` file and the resulting `.pdf`. This example uses a lot of static data, but will hopefully show the key function of the TeXBridge class.
 
-### Templates
+# Templates
 
-[TODO - From here]
+Templates are the main backbone for the TeXBridge workflow. Each template is either a complete `.tex` file, or a smaller snippet of LaTeX saved in a `.tex` file. These templates may contain any valid LaTeX markdown, and will need to contain placeholders wherever you would like TeXBridge to generate or replace content.
 
-### Using the TeXBridge Class
+## Placeholders and Repetition of Snippets
+
+For simple replacement, the placeholder must be of the form `<PlaceholderID>`, where `PlaceholderID` is the key used in the replacement dictionary when parsing the document with the replacement parser. This is best used when values or text will need replacement with simple static entires - for example when inserting a name or mark into the document.
+
+In contrast, generator replacement allows TeXBridge to utilise [generation functions](#built-in-generators) to produce more complex LaTeX elements, such as plots and tables. These replacement locations are denoted using generator placeholders of the form `<<PlaceholderID>>`. 
+
+The `PlaceholderID` is used by TeXBridge to identify which parts of the document to replace at any given moment. This `PlaceholderID` may be repeated multiple times in the same document, however all identical `PlaceholderID`'s will be replaced with the replacement content when parsed. The order that templates are imported and parsed is therefore critical if you intend to have multiple different sections generated from the same template snippet. For example, if we had a template named `chapter.tex` that uses a replacement placeholder, `<SectionTitle>`, to change the title of the section and a generator placeholder, `<<MyTable>>` to add a table, we could use this snippet twice to create two different sections as follows:
+
+```python
+from TeXBridge import *
+from generators import tables
+
+# Define the data we will use in our two table example
+TestAResults: tables.KeyValueTableProperties = {
+    "caption": "Results from experiment A.",
+    "data":  {"Reading": "Flowing", "Temperature": 7000},
+    "label": "ResultATable"
+}
+
+TestBResults: tables.KeyValueTableProperties = {
+    "caption": "Results from experiment B.",
+    "data":  {"Reading": "Frozen", "Result B": -230},
+    "label": "ResultBTable"
+}
+
+# Create a new TeXBridge document with default settings
+document = TeXBridge()
+
+# Import the header for the document
+document.add_template("header.tex")
+
+# Import first section, and perform replacement with associated data.
+document.add_template("chapter.tex", {"SectionTitle":"Result A"})
+document.parse_generator("MyTable", tables.key_value_table,TestAResults)
+
+# Import second section and perform replacement on the second set of placeholders now added.
+document.add_template("chapter.tex", {"SectionTitle":"Result B"})
+document.parse_generator("MyTable", tables.key_value_table,TestBResults)
+
+# Import the closing elements for the document
+document.add_template("footer.tex")
+
+# Output the final document as a pdf named Output.pdf
+document.compile("./Output.pdf")
+```
+
+By parsing the template content as it is added to the document buffer, we have avoided having duplicated `<PlaceholderID>`'s that need different content. This code will use the default `./templates/` directory and assumes that `header.tex`, `footer.tex` and `chapter.tex` will be provided.
+
+## Header and Footer TeX Templates
+
+If you are constructing your document from multiple snippets, then...
+
+# Using the TeXBridge Class
 
 Once you have constructed your templates and any additional generator functions, you may then use the TeXBridge class to construct your document. This process will be somewhat specific to your use case, however below is an example flowchart that may be used for standard document creation.
 
@@ -49,13 +101,18 @@ Once you have constructed your templates and any additional generator functions,
 
 [TODO example code?]
 
-#### The TeXBridge Class
+## The TeXBridge Class
 
 ```python
-TeXBridge(template_folder, temp_folder, debug_mode, preload_document_buffer)
+TeXBridge(
+    template_folder: str = "./templates/", 
+    temp_folder: str = "./temp/TeXBridge/", 
+    debug_mode: bool = True, 
+    preload_document_buffer: str = ""
+) -> None
 ```
 
-#### TeXBridge Properties
+## TeXBridge Properties
 
 ```python
 template_folder: str
@@ -65,9 +122,9 @@ debug_mode: bool
 log_cache: str = ""
 ```
 
-#### TeXBridge Methods
+## TeXBridge Methods
 
-##### Template Methods
+### Template Methods
 
 ```python
 TeXBridge.add_template(
@@ -77,13 +134,13 @@ TeXBridge.add_template(
 ) -> None
 ```
 
-##### Parsers
+### Parsers
 
 ```python
 TeXBridge.parse_replacement(
     replacement_dictionary: dict, 
     buffer: str | None = None
-) -> str:
+) -> str
 ```
 
 ```python
@@ -92,17 +149,17 @@ TeXBridge.parse_generator(
     generator_function: Callable, 
     generator_properties_dictionary: TypedDict, 
     buffer: str | None = None
-) -> str:
+) -> str
 ```
 
 ```python
-TeXBridge.save_buffer(tex_file_name: str | None = None) -> None:
+TeXBridge.save_buffer(tex_file_name: str | None = None) -> None
 ```
 
 ```python
-TeXBridge.compile(output_file: str | None = None) -> None:
+TeXBridge.compile(output_file: str | None = None) -> None
 ```
-##### Utility Methods
+### Utility Methods
 
 ```python
 TeXBridge._cache_log_msg(*message) -> None
