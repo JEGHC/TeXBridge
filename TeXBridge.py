@@ -147,6 +147,9 @@ class TeXBridge:
         # Defaults to work on self.document_buffer unless told otherwise
         if buffer is None:
             buffer = self.document_buffer
+            store_result = True
+        else:
+            store_result = False
 
         # Search buffer for placeholders denoted with "<XXX>" syntax.
         # Converts to sets to remove duplicate entries
@@ -161,6 +164,10 @@ class TeXBridge:
                 # Record if placeholder is not found in dictionary
                 self._cache_log_msg("Warn: Placeholder", placeholder.strip("<>"), "not found in provided replacement dictionary.")
 
+        # If working on the internal document buffer, then store result
+        if store_result:
+            self.document_buffer = buffer
+
         # Return buffer with placeholders replaced
         return buffer
 
@@ -169,12 +176,19 @@ class TeXBridge:
         # Defaults to work on self.document_buffer unless told otherwise
         if buffer is None:
             buffer = self.document_buffer
+            store_result = True
+        else:
+            store_result = False
 
         # Run complex constructor to generate the LaTeX to insert.
         content = generator_function(generator_properties_dictionary)
 
         # Replace all instances of the placeholder with the the constructed content.
         buffer = buffer.replace("<<" + placeholder + ">>", content)
+
+        # If working on the internal document buffer, then store result
+        if store_result:
+            self.document_buffer = buffer
 
         # Return buffer with placeholder replaced
         return buffer
