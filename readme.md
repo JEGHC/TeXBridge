@@ -41,6 +41,8 @@ An example set of template files and python script may be found in `./docs/examp
 
 Templates are the main backbone for the TeXBridge workflow. Each template is either a complete `.tex` file, or a smaller snippet of LaTeX saved in a `.tex` file. These templates may contain any valid LaTeX markdown, and will need to contain placeholders wherever you would like TeXBridge to generate or replace content.
 
+Examples of such templates may be found in [./docs/example_templates](./docs/example_templates/) for reference.
+
 ## Placeholders
 
 For simple replacement, the placeholder must be of the form `<PlaceholderID>`, where `PlaceholderID` is the key used in the replacement dictionary when parsing the document with the replacement parser. This is best used when values or text will need replacement with simple static entires - for example when inserting a name or mark into the document.
@@ -97,6 +99,8 @@ document.compile("./Output.pdf")
 By parsing the template content as it is added to the document buffer, we have avoided having duplicated `<PlaceholderID>`'s that need different content. This code will use the default `./templates/` directory and assumes that `header.tex`, `footer.tex` and `chapter.tex` will be provided.
 
 ## Header and Footer TeX Templates
+
+[TODO]
 
 If you are constructing your document from multiple snippets, then...
 
