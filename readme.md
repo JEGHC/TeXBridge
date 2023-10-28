@@ -3,7 +3,7 @@
 TeXBridge is a Python-LaTeX templateing library and workflow designed to support rapid production of data-driven LaTeX documents from Python.
 It uses a mix of LaTeX template snippets and python-based LaTeX-generator functions to create a document buffer that may be exported as either raw LaTeX files or compiled PDF documents. 
 
-> [!IMPORTANT] 
+> **TeX Engine for Compiling**
 > For compiled PDF documents, this library currently uses `pdflatex` - native support for alternative TeX engines may be added at a later date. If you wish to use this library with an alternative TeX command, you can export the document buffer to a .TeX file and then call your chosen TeX engine from your Python script.
 
 Data and additional LaTeX elements may be added to the document using one of two different placeholder replacement schemes:
@@ -30,8 +30,8 @@ The standard workflow is therefore made of several key steps:
 1. Use a `TeXBridge` object to construct your document buffer from the templates, using a mix of simple (word replacement) and complex (LaTeX Generation) parsing to replace the placeholders as needed.
 1. Export the buffer as either a `.TeX` file or compiled `.PDF` file using `TeXBridge.save_buffer(...)` or `TeXBridge.compile(...)` respectively.
 
-> [!NOTE]
-> You may choose to [build custom generator functions](#making-custom-generators), if the [built-in generators](#generators) are insufficient. These functions can then be passed to the complex parser for consumption.
+> **NOTE**
+> You may choose to [build custom generator functions](#making-custom-generators) if the [built-in generators](#generators) are insufficient. These functions can then be passed to the complex parser for consumption.
 
 ### Example Project
 
