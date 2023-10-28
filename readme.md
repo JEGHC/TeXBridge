@@ -41,19 +41,26 @@ An example set of template files and python script may be found in `./docs/examp
 
 Templates are the main backbone for the TeXBridge workflow. Each template is either a complete `.tex` file, or a smaller snippet of LaTeX saved in a `.tex` file. These templates may contain any valid LaTeX markdown, and will need to contain placeholders wherever you would like TeXBridge to generate or replace content.
 
-## Placeholders and Repetition of Snippets
+## Placeholders
 
 For simple replacement, the placeholder must be of the form `<PlaceholderID>`, where `PlaceholderID` is the key used in the replacement dictionary when parsing the document with the replacement parser. This is best used when values or text will need replacement with simple static entires - for example when inserting a name or mark into the document.
 
 In contrast, generator replacement allows TeXBridge to utilise [generation functions](#built-in-generators) to produce more complex LaTeX elements, such as plots and tables. These replacement locations are denoted using generator placeholders of the form `<<PlaceholderID>>`. 
 
-The `PlaceholderID` is used by TeXBridge to identify which parts of the document to replace at any given moment. This `PlaceholderID` may be repeated multiple times in the same document, however all identical `PlaceholderID`'s will be replaced with the replacement content when parsed. The order that templates are imported and parsed is therefore critical if you intend to have multiple different sections generated from the same template snippet. For example, if we had a template named `chapter.tex` that uses a replacement placeholder, `<SectionTitle>`, to change the title of the section and a generator placeholder, `<<MyTable>>` to add a table, we could use this snippet twice to create two different sections as follows:
+## Repetition of Snippets
+
+The `PlaceholderID` is used by TeXBridge to identify which parts of the document to replace at any given moment. 
+This `PlaceholderID` may be repeated multiple times in the same document, however all identical `PlaceholderID`'s will be replaced with the replacement content when parsed. 
+The order that templates are imported and parsed is therefore critical if you intend to have multiple different sections generated from the same template snippet. 
+
+For example, if we had a template named `chapter.tex` that uses a replacement placeholder, `<SectionTitle>`, to change the title of the section and a generator placeholder, `<<MyTable>>`, to add a table, we could use this snippet twice to create two different sections as follows:
 
 ```python
 from TeXBridge import *
 from generators import tables
 
 # Define the data we will use in our two table example
+# Note, the generator parser will enforce use of TypedDict types for type safety
 TestAResults: tables.KeyValueTableProperties = {
     "caption": "Results from experiment A.",
     "data":  {"Reading": "Flowing", "Temperature": 7000},
@@ -74,11 +81,11 @@ document.add_template("header.tex")
 
 # Import first section, and perform replacement with associated data.
 document.add_template("chapter.tex", {"SectionTitle":"Result A"})
-document.parse_generator("MyTable", tables.key_value_table,TestAResults)
+document.parse_generator("MyTable", tables.key_value_table, TestAResults)
 
 # Import second section and perform replacement on the second set of placeholders now added.
 document.add_template("chapter.tex", {"SectionTitle":"Result B"})
-document.parse_generator("MyTable", tables.key_value_table,TestBResults)
+document.parse_generator("MyTable", tables.key_value_table, TestBResults)
 
 # Import the closing elements for the document
 document.add_template("footer.tex")
