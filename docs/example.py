@@ -109,4 +109,4 @@ testBridge.add_template("footer.tex")
 testBridge.compile()
 
 # Save log file for debugging
-testBridge.save_log_cache()
+testBridge._save_log_cache()
