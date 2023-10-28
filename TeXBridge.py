@@ -17,10 +17,9 @@
 ################################################################################################################################
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, TypedDict
 from re import findall
 import os
-import generators
 
 # === Functional Toolkit =======================================================================================================
 
@@ -35,8 +34,8 @@ class TeXBridgePathError(Exception):
         ) -> None:
 
         self.message = message + "\n\tPath: " + path
-        TeXBridge.cache_log_msg(self.message)
-        TeXBridge.save_log_cache()
+        TeXBridge._cache_log_msg(self.message)
+        TeXBridge._save_log_cache()
         super().__init__(self.message, *args)
 
 # === Main TeXBridge Class =====================================================================================================
@@ -46,7 +45,7 @@ class TeXBridge:
     temp_folder: str
     document_buffer: str
     debug_mode: bool
-    log_cache: str = ""
+    _log_cache: str = ""
     
 
     def __init__(
@@ -62,11 +61,11 @@ class TeXBridge:
         self.document_buffer = preload_document_buffer
         
         # Create log cache for debugging use
-        self.cache_log_msg("Info: Instantiated TeXBridge with following settings:")
-        self.cache_log_msg("      debug_mode:", self.debug_mode)
-        self.cache_log_msg("      temp_folder:", temp_folder)
-        self.cache_log_msg("      template_folder:", template_folder)
-        self.cache_log_msg("      document_buffer:", self.document_buffer)
+        self._cache_log_msg("Info: Instantiated TeXBridge with following settings:")
+        self._cache_log_msg("      debug_mode:", self.debug_mode)
+        self._cache_log_msg("      temp_folder:", temp_folder)
+        self._cache_log_msg("      template_folder:", template_folder)
+        self._cache_log_msg("      document_buffer:", self.document_buffer)
         
         # Report error if Template folder is missing
         if not Path(template_folder).exists():
@@ -79,13 +78,13 @@ class TeXBridge:
         
         # Create Temp folder if missing.
         if not Path(temp_folder).exists():
-            self.cache_log_msg("Info: Creating temp folder at", temp_folder)
+            self._cache_log_msg("Info: Creating temp folder at", temp_folder)
             os.makedirs(Path(temp_folder).as_posix())
         self.temp_folder = temp_folder
         return
     
 
-    def cache_log_msg(self, *msg) -> None:
+    def _cache_log_msg(self, *msg) -> None:
         # Initialise empty log message
         message: str = ""
 
@@ -96,7 +95,7 @@ class TeXBridge:
             message += str(msg_part)
 
         # Add message to log_cache
-        self.log_cache += message + "\n"
+        self._log_cache += message + "\n"
 
         # If debug_mode, echo message to terminal
         if self.debug_mode:
@@ -105,7 +104,7 @@ class TeXBridge:
         return
 
 
-    def save_log_cache(self, filename: str | None = None) -> None:
+    def _save_log_cache(self, filename: str | None = None) -> None:
         # Default saving to temp_folder/run.log
         if filename is None:
             filename = self.temp_folder + "run.log"
@@ -114,15 +113,15 @@ class TeXBridge:
 
         # Write buffer to file
         with open(filename, "w") as log_file:
-            log_file.write(self.log_cache)
+            log_file.write(self._log_cache)
         return
         
 
-    def add_template(self, template_name, replacement_dict: dict[str, Any] = {}, auto_parse: bool = True) -> None:
+    def add_template(self, template_name: str, replacement_dict: dict[str, Any] = {}, auto_parse: bool = True) -> None:
         # Check if template of given name exists in template_folder.
         if not Path(self.template_folder + template_name).exists():
             # If not... save document buffer to file 
-            self.cache_log_msg("Warn: Unable to continue, saving current document buffer to",  self.temp_folder+"snapshot.tex")
+            self._cache_log_msg("Warn: Unable to continue, saving current document buffer to",  self.temp_folder+"snapshot.tex")
             self.save_buffer(self.temp_folder+"snapshot.tex")
 
             # Raise error
@@ -160,13 +159,13 @@ class TeXBridge:
                 buffer = buffer.replace(placeholder, str(replacement_dictionary[placeholder.strip("<>")]))
             else:
                 # Record if placeholder is not found in dictionary
-                self.cache_log_msg("Warn: Placeholder", placeholder.strip("<>"), "not found in provided replacement dictionary.")
+                self._cache_log_msg("Warn: Placeholder", placeholder.strip("<>"), "not found in provided replacement dictionary.")
 
         # Return buffer with placeholders replaced
         return buffer
 
 
-    def parse_generator(self, placeholder: str, generator_function, generator_properties_dictionary, buffer: str | None = None) -> str:
+    def parse_generator(self, placeholder: str, generator_function: Callable, generator_properties_dictionary: TypedDict, buffer: str | None = None) -> str:
         # Defaults to work on self.document_buffer unless told otherwise
         if buffer is None:
             buffer = self.document_buffer
@@ -186,7 +185,7 @@ class TeXBridge:
         if tex_file_name is None:
             tex_file_name = self.temp_folder + "buffer.tex"
 
-        self.cache_log_msg("Info: Saving to", tex_file_name)
+        self._cache_log_msg("Info: Saving to", tex_file_name)
 
         # Write buffer to file
         with open(tex_file_name, "w") as buffer_file:
@@ -209,16 +208,16 @@ class TeXBridge:
         
         # Create output folder tree if needed
         if not Path(output_path).exists():
-            self.cache_log_msg("Info: Creating folder for output at", output_path)
+            self._cache_log_msg("Info: Creating folder for output at", output_path)
             os.makedirs(Path(output_path).as_posix())
 
         # Compile file using LaTeX, saving to output_file
         # Command of form: pdflatex [self.temp_folder + "buffer.tex"] -output-directory=[output_dir] -job-name=[output_file_name] -interaction=batchmode
         command: str = "pdflatex " + input_file + " -output-directory=" + output_path.as_posix() + " -job-name=" + output_filename + " -interaction=batchmode"
-        self.cache_log_msg("Info: Compiling PDF using following command:\n      >>>", command)
+        self._cache_log_msg("Info: Compiling PDF using following command:\n      >>>", command)
         os.system(command)
         os.system(command) # Compiling a second time to ensure references are correct.
-        self.cache_log_msg("Info:", output_filename + ".pdf", "should be located at", output_path.as_posix())
+        self._cache_log_msg("Info:", output_filename + ".pdf", "should be located at", output_path.as_posix())
         return
 
 
