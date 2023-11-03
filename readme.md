@@ -100,9 +100,9 @@ By parsing the template content as it is added to the document buffer, we have a
 
 ## Header and Footer TeX Templates
 
-[TODO]
+If you are constructing your document from multiple snippet files, then you will need to ensure that the constructed LaTeX document has all the header and import elements before starting. For this, a pair of header and footer templates are recommended.
 
-If you are constructing your document from multiple snippets, then...
+The header template should usually include all elements up-to and including the `\begin{document}` command. The footer often only requires an `\end{document}` command. Examples of these files may be found in the `./docs/example_templates/` example files.
 
 # Using the TeXBridge Class
 
@@ -110,9 +110,9 @@ Once you have constructed your templates and any additional generator functions,
 
 ![Python workflow for TeXBridge, showing how the add_template(), parse_complex() and compile() functions may be used with other external files and data to construct a PDF file.](./docs/IntendedClassUsage.png)
 
-[TODO example code?]
-
 ## The TeXBridge Class
+
+The TeXBridge class has a number of arguments that may defined during instantiation. The general form for this class is:
 
 ```python
 TeXBridge(
@@ -123,19 +123,30 @@ TeXBridge(
 ) -> None
 ```
 
+| Argument                | Function                                                                                     |
+|-------------------------|----------------------------------------------------------------------------------------------|
+| template_folder         | The folder location where all templates are located.                                         |
+| temp_folder             | A temporary working folder, used during the document generation.                             |
+| debug_mode              | Causes the class to print additional debug messages to the terminal when true.               |
+| preload_document_buffer | A string that may be loaded directly into the document buffer on instantiation of the class. |
+
 ## TeXBridge Properties
 
+The TeXBridge class has a number of internal properties. These take the form:
+
 ```python
-template_folder: str
-temp_folder: str
-document_buffer: str
-debug_mode: bool
-log_cache: str = ""
+template_folder: str    # The folder where all tex templates are located.
+_temp_folder: str       # The folder where all temporary files will be placed during operation.
+document_buffer: str    # A buffer that contains the document contents during generation.
+debug_mode: bool        # Whether debug mode is enabled.
+_log_cache: str = ""    # A buffer for all debug messages, used to generate crash logs.
 ```
 
 ## TeXBridge Methods
 
 ### Template Methods
+
+The template methods allow for manipulation and application of template LaTeX files.
 
 ```python
 TeXBridge.add_template(
@@ -145,7 +156,23 @@ TeXBridge.add_template(
 ) -> None
 ```
 
+| Argument         | Function                                                                                    |
+|------------------|---------------------------------------------------------------------------------------------|
+| template_name    | The name of the template file to be added to the document buffer.                           |
+| replacement_dict | A dictionary of replacement values, with the placeholders as keys and contents as values.   |
+| auto_parse       | Whether the replacement dictionary should be applied at the point of import (default true). |
+
+<!-- 
+Possible Future Methods:
+- TeXBridge.set_template_folder()
+- TeXBridge.get_template_folder()
+- TeXBridge.get_templates() <- Returns a list of available template files in the current template folder
+-->
+
 ### Parsers
+
+Parser methods are used to process the document buffer and replace placeholders with the desired content.
+There are two key versions of parser, each as follows:
 
 ```python
 TeXBridge.parse_replacement(
@@ -153,6 +180,11 @@ TeXBridge.parse_replacement(
     buffer: str | None = None
 ) -> str
 ```
+
+| Argument               | Function                                                                                  |
+|------------------------|-------------------------------------------------------------------------------------------|
+| replacement_dictionary | A dictionary of replacement values, with the placeholders as keys and contents as values. |
+| buffer                 | The document buffer to work with. The function will operate directly on the internal document buffer if no buffer is provided, otherwise it only returns the new buffer as a string, leaving the internal buffer alone. |
 
 ```python
 TeXBridge.parse_generator(
@@ -162,6 +194,15 @@ TeXBridge.parse_generator(
     buffer: str | None = None
 ) -> str
 ```
+
+| Argument                        | Function                                                                                           |
+|---------------------------------|----------------------------------------------------------------------------------------------------|
+| placeholder                     | The placeholder keyword to replace (not including '<<' or '>>' markers).                           |
+| generator_function              | The function to use when generating the content to replace the placeholder in the document buffer. |
+| generator_properties_dictionary | The dictionary, passed to the generator function to set the properties for the generator.          |
+| buffer                          | The document buffer to work with. The function will operate directly on the internal document buffer if no buffer is provided, otherwise it only returns the new buffer as a string, leaving the internal buffer alone. |
+
+### Document Buffer Management
 
 ```python
 TeXBridge.save_buffer(tex_file_name: str | None = None) -> None

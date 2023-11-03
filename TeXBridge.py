@@ -41,11 +41,11 @@ class TeXBridgePathError(Exception):
 # === Main TeXBridge Class =====================================================================================================
 
 class TeXBridge:
-    template_folder: str
-    temp_folder: str
-    document_buffer: str
-    debug_mode: bool
-    _log_cache: str = ""
+    template_folder: str    # The folder where all tex templates are located.
+    _temp_folder: str       # The folder where all temporary files will be placed during operation.
+    document_buffer: str    # A buffer that contains the document contents during generation.
+    debug_mode: bool        # Whether debug mode is enabled.
+    _log_cache: str = ""    # A buffer for all debug messages, used to generate crash logs.
     
 
     def __init__(
@@ -80,7 +80,7 @@ class TeXBridge:
         if not Path(temp_folder).exists():
             self._cache_log_msg("Info: Creating temp folder at", temp_folder)
             os.makedirs(Path(temp_folder).as_posix())
-        self.temp_folder = temp_folder
+        self._temp_folder = temp_folder
         return
     
 
@@ -107,7 +107,7 @@ class TeXBridge:
     def _save_log_cache(self, filename: str | None = None) -> None:
         # Default saving to temp_folder/run.log
         if filename is None:
-            filename = self.temp_folder + "run.log"
+            filename = self._temp_folder + "run.log"
 
         print("Info: Saving log file at", filename)
 
@@ -121,8 +121,8 @@ class TeXBridge:
         # Check if template of given name exists in template_folder.
         if not Path(self.template_folder + template_name).exists():
             # If not... save document buffer to file 
-            self._cache_log_msg("Warn: Unable to continue, saving current document buffer to",  self.temp_folder+"snapshot.tex")
-            self.save_buffer(self.temp_folder+"snapshot.tex")
+            self._cache_log_msg("Warn: Unable to continue, saving current document buffer to",  self._temp_folder+"snapshot.tex")
+            self.save_buffer(self._temp_folder+"snapshot.tex")
 
             # Raise error
             raise TeXBridgePathError(
@@ -197,7 +197,7 @@ class TeXBridge:
     def save_buffer(self, tex_file_name: str | None = None) -> None:
         # Default saving to temp_folder/buffer.tex
         if tex_file_name is None:
-            tex_file_name = self.temp_folder + "buffer.tex"
+            tex_file_name = self._temp_folder + "buffer.tex"
 
         self._cache_log_msg("Info: Saving to", tex_file_name)
 
@@ -210,10 +210,10 @@ class TeXBridge:
     def compile(self, output_file: str | None = None) -> None:
         # Default saving to temp_folder/output.pdf
         if output_file is None:
-            output_file = self.temp_folder + "output.pdf"
+            output_file = self._temp_folder + "output.pdf"
 
         # Save buffer to file
-        input_file = self.temp_folder + "buffer.tex"
+        input_file = self._temp_folder + "buffer.tex"
         self.save_buffer(input_file)
         
         # Break output_file into folder path and file name
