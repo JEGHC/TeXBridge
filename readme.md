@@ -227,6 +227,8 @@ TeXBridge.parse_generator(
 
 ### Document Buffer Management
 
+Document buffer methods allow manipulation of the document buffer, and are used to output the document buffer as either a complied pdf file or a raw LaTeX file.
+
 ```python
 TeXBridge.save_buffer(tex_file_name: str | None = None) -> None
 ```
@@ -235,6 +237,8 @@ TeXBridge.save_buffer(tex_file_name: str | None = None) -> None
 TeXBridge.compile(output_file: str | None = None) -> None
 ```
 ### Utility Methods
+
+Utility methods are intended for internal use within the class to aid operation and debugging.
 
 ```python
 TeXBridge._cache_log_msg(*message) -> None
@@ -247,6 +251,8 @@ TeXBridge._save_log_cache(filename: str | None = None) -> None
 ---
 
 # Installation
+
+[TODO]
 
 We recommend that you add TeXBridge to existing projects using the [Git Submodules feature](https://git-scm.com/book/en/v2/Git-Tools-Submodules).
 
