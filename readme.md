@@ -1,3 +1,19 @@
+**Table of Contents:**
+
+- [Summary](#summary)
+- [The TeXBridge Workflow](#the-texbridge-workflow)
+    - [Example Project](#example-project)
+- [Templates](#templates)
+    - [Placeholders](#placeholders)
+    - [Repetition of Snippets](#repetition-of-snippets)
+    - [Header and Footer TeX Templates](#header-and-footer-tex-templates)
+- [Using the TeXBridge Class](#using-the-texbridge-class)
+    - [The TeXBridge Class](#the-texbridge-class)
+    - [TeXBridge Properties](#texbridge-properties)
+    - [TeXBridge Methods](#texbridge-methods)
+- [Installation](#installation)
+    - [Requirements](#requirements)
+
 # Summary
 
 TeXBridge is a Python-LaTeX templateing library and workflow designed to support rapid production of data-driven LaTeX documents from Python.
@@ -172,7 +188,11 @@ Possible Future Methods:
 ### Parsers
 
 Parser methods are used to process the document buffer and replace placeholders with the desired content.
-There are two key versions of parser, each as follows:
+There are two key versions of parser. 
+
+The replacement parser simply replaces all matching placeholders with the provided strings.
+Replacement placeholders are denoted with singular angular brackets (e.g. `<Example_Placeholder>`). 
+The replacement parser can replace multiple different placeholders in one pass.
 
 ```python
 TeXBridge.parse_replacement(
@@ -185,6 +205,9 @@ TeXBridge.parse_replacement(
 |------------------------|-------------------------------------------------------------------------------------------|
 | replacement_dictionary | A dictionary of replacement values, with the placeholders as keys and contents as values. |
 | buffer                 | The document buffer to work with. The function will operate directly on the internal document buffer if no buffer is provided, otherwise it only returns the new buffer as a string, leaving the internal buffer alone. |
+
+The generator parser takes a placeholder, generator function and properties, and uses the generator to generate LaTeX content that will replace the placeholder in the document.
+Generator placeholders are denoted with double angular brackets (e.g. `<<Example_Placeholder>>`).
 
 ```python
 TeXBridge.parse_generator(
