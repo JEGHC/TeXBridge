@@ -7,10 +7,10 @@
 #       - Confusion Matrix: A plot generator that takes a list of m*lists of n*elements and makes an n*m confusion matrix.
 #
 #   Contributors:   Dr J. G-H-Cater
-#   Version:        1.1.26102023
+#   Version:        1.1.2023-11-04
 #
 #   Dependencies:  
-#       
+#       - pgfplots (LaTeX)
 #
 #   ToDo:
 #       - Write some form of auto-test for the plot functions that could be added to github pre-receive hooks.
@@ -25,17 +25,17 @@ from typing import TypedDict
 # === Type Definitions ===
 
 ## Compulsory entries
-class _ConfusionMatrix(TypedDict):
+class _ConfusionMatrixProperties(TypedDict):
     caption: str
     """Caption text shown under the plot"""
     label: str
-    """The label used to point to the table for referencing"""
+    """The label used to point to the plot for referencing"""
     data: list[list]
     """The data plotted in the confusion matrix, of form [[row data],... columns ...]"""
 
 
 ## Optional entries
-class ConfusionMatrix(_ConfusionMatrix, total=False):
+class ConfusionMatrixProperties(_ConfusionMatrixProperties, total=False):
     """The datatype/dictionary structure expected by the confusion_matrix() generator function."""
     axis_tick_labels: list
     """Headings used for both x- and y-axis ticks (since confusion matrices should match)"""
@@ -47,7 +47,7 @@ class ConfusionMatrix(_ConfusionMatrix, total=False):
 
 # === Generator ===
 
-def confusion_matrix(confusion_matrix_properties: ConfusionMatrix) -> str:
+def confusion_matrix(confusion_matrix_properties: ConfusionMatrixProperties) -> str:
     """Constructs a Confusion Matrix.
 
     Constructs a simple confusion matrix from a list of lists, using each inner list as a row (a full set of predicted classes
@@ -97,7 +97,7 @@ def confusion_matrix(confusion_matrix_properties: ConfusionMatrix) -> str:
         "\t\t\tytick pos=left,\n"
     )
 
-    # Create text color macro to change text to white or black for better contrast
+    # Create text color macro to change text to white or black depending on value for better contrast
     content += (
         "\t\t\ttick align=outside,\n"
         "\t\t\tenlargelimits=false,\n"
@@ -185,7 +185,7 @@ def confusion_matrix(confusion_matrix_properties: ConfusionMatrix) -> str:
         "\t\t\\end{axis}\n"
         "\t\\end{tikzpicture}\n"
         "\t\\caption{\n\t\t%(caption)s\n\t}\n" \
-        "\t\\label{plt:%(label)s}\n"
+        "\t\\label{%(label)s}\n"
         "\\end{figure}\n"
     ) % {**confusion_matrix_properties}
 

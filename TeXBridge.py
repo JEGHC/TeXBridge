@@ -4,7 +4,7 @@
 #   Description:    
 #
 #   Contributors:   Dr J. G-H-Cater
-#   Version:        1.1.21102026
+#   Version:        1.1.2023-11-04
 #
 #   Dependencies:   
 #
@@ -17,10 +17,9 @@
 ################################################################################################################################
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, TypedDict
 from re import findall
 import os
-import generators
 
 # === Functional Toolkit =======================================================================================================
 
@@ -35,18 +34,18 @@ class TeXBridgePathError(Exception):
         ) -> None:
 
         self.message = message + "\n\tPath: " + path
-        TeXBridge.cache_log_msg(self.message)
-        TeXBridge.save_log_cache()
+        TeXBridge._cache_log_msg(self.message)
+        TeXBridge._save_log_cache()
         super().__init__(self.message, *args)
 
 # === Main TeXBridge Class =====================================================================================================
 
 class TeXBridge:
-    template_folder: str
-    temp_folder: str
-    document_buffer: str
-    debug_mode: bool
-    log_cache: str = ""
+    template_folder: str    # The folder where all tex templates are located.
+    _temp_folder: str       # The folder where all temporary files will be placed during operation.
+    document_buffer: str    # A buffer that contains the document contents during generation.
+    debug_mode: bool        # Whether debug mode is enabled.
+    _log_cache: str = ""    # A buffer for all debug messages, used to generate crash logs.
     
 
     def __init__(
@@ -62,11 +61,11 @@ class TeXBridge:
         self.document_buffer = preload_document_buffer
         
         # Create log cache for debugging use
-        self.cache_log_msg("Info: Instantiated TeXBridge with following settings:")
-        self.cache_log_msg("      debug_mode:", self.debug_mode)
-        self.cache_log_msg("      temp_folder:", temp_folder)
-        self.cache_log_msg("      template_folder:", template_folder)
-        self.cache_log_msg("      document_buffer:", self.document_buffer)
+        self._cache_log_msg("Info: Instantiated TeXBridge with following settings:")
+        self._cache_log_msg("      debug_mode:", self.debug_mode)
+        self._cache_log_msg("      temp_folder:", temp_folder)
+        self._cache_log_msg("      template_folder:", template_folder)
+        self._cache_log_msg("      document_buffer:", self.document_buffer)
         
         # Report error if Template folder is missing
         if not Path(template_folder).exists():
@@ -79,13 +78,13 @@ class TeXBridge:
         
         # Create Temp folder if missing.
         if not Path(temp_folder).exists():
-            self.cache_log_msg("Info: Creating temp folder at", temp_folder)
+            self._cache_log_msg("Info: Creating temp folder at", temp_folder)
             os.makedirs(Path(temp_folder).as_posix())
-        self.temp_folder = temp_folder
+        self._temp_folder = temp_folder
         return
     
 
-    def cache_log_msg(self, *msg) -> None:
+    def _cache_log_msg(self, *msg) -> None:
         # Initialise empty log message
         message: str = ""
 
@@ -96,7 +95,7 @@ class TeXBridge:
             message += str(msg_part)
 
         # Add message to log_cache
-        self.log_cache += message + "\n"
+        self._log_cache += message + "\n"
 
         # If debug_mode, echo message to terminal
         if self.debug_mode:
@@ -105,25 +104,25 @@ class TeXBridge:
         return
 
 
-    def save_log_cache(self, filename: str | None = None) -> None:
+    def _save_log_cache(self, filename: str | None = None) -> None:
         # Default saving to temp_folder/run.log
         if filename is None:
-            filename = self.temp_folder + "run.log"
+            filename = self._temp_folder + "run.log"
 
         print("Info: Saving log file at", filename)
 
         # Write buffer to file
         with open(filename, "w") as log_file:
-            log_file.write(self.log_cache)
+            log_file.write(self._log_cache)
         return
         
 
-    def add_template(self, template_name, replacement_dict: dict[str, Any] = {}, auto_parse: bool = True) -> None:
+    def add_template(self, template_name: str, replacement_dict: dict[str, Any] = {}, auto_parse: bool = True) -> None:
         # Check if template of given name exists in template_folder.
         if not Path(self.template_folder + template_name).exists():
             # If not... save document buffer to file 
-            self.cache_log_msg("Warn: Unable to continue, saving current document buffer to",  self.temp_folder+"snapshot.tex")
-            self.save_buffer(self.temp_folder+"snapshot.tex")
+            self._cache_log_msg("Warn: Unable to continue, saving current document buffer to",  self._temp_folder+"snapshot.tex")
+            self.save_buffer(self._temp_folder+"snapshot.tex")
 
             # Raise error
             raise TeXBridgePathError(
@@ -148,6 +147,9 @@ class TeXBridge:
         # Defaults to work on self.document_buffer unless told otherwise
         if buffer is None:
             buffer = self.document_buffer
+            store_result = True
+        else:
+            store_result = False
 
         # Search buffer for placeholders denoted with "<XXX>" syntax.
         # Converts to sets to remove duplicate entries
@@ -160,22 +162,33 @@ class TeXBridge:
                 buffer = buffer.replace(placeholder, str(replacement_dictionary[placeholder.strip("<>")]))
             else:
                 # Record if placeholder is not found in dictionary
-                self.cache_log_msg("Warn: Placeholder", placeholder.strip("<>"), "not found in provided replacement dictionary.")
+                self._cache_log_msg("Warn: Placeholder", placeholder.strip("<>"), "not found in provided replacement dictionary.")
+
+        # If working on the internal document buffer, then store result
+        if store_result:
+            self.document_buffer = buffer
 
         # Return buffer with placeholders replaced
         return buffer
 
 
-    def parse_generator(self, placeholder: str, generator_function, generator_properties_dictionary, buffer: str | None = None) -> str:
+    def parse_generator(self, placeholder: str, generator_function: Callable, generator_properties_dictionary: TypedDict, buffer: str | None = None) -> str:
         # Defaults to work on self.document_buffer unless told otherwise
         if buffer is None:
             buffer = self.document_buffer
+            store_result = True
+        else:
+            store_result = False
 
         # Run complex constructor to generate the LaTeX to insert.
         content = generator_function(generator_properties_dictionary)
 
         # Replace all instances of the placeholder with the the constructed content.
         buffer = buffer.replace("<<" + placeholder + ">>", content)
+
+        # If working on the internal document buffer, then store result
+        if store_result:
+            self.document_buffer = buffer
 
         # Return buffer with placeholder replaced
         return buffer
@@ -184,9 +197,9 @@ class TeXBridge:
     def save_buffer(self, tex_file_name: str | None = None) -> None:
         # Default saving to temp_folder/buffer.tex
         if tex_file_name is None:
-            tex_file_name = self.temp_folder + "buffer.tex"
+            tex_file_name = self._temp_folder + "buffer.tex"
 
-        self.cache_log_msg("Info: Saving to", tex_file_name)
+        self._cache_log_msg("Info: Saving to", tex_file_name)
 
         # Write buffer to file
         with open(tex_file_name, "w") as buffer_file:
@@ -197,10 +210,10 @@ class TeXBridge:
     def compile(self, output_file: str | None = None) -> None:
         # Default saving to temp_folder/output.pdf
         if output_file is None:
-            output_file = self.temp_folder + "output.pdf"
+            output_file = self._temp_folder + "output.pdf"
 
         # Save buffer to file
-        input_file = self.temp_folder + "buffer.tex"
+        input_file = self._temp_folder + "buffer.tex"
         self.save_buffer(input_file)
         
         # Break output_file into folder path and file name
@@ -209,104 +222,18 @@ class TeXBridge:
         
         # Create output folder tree if needed
         if not Path(output_path).exists():
-            self.cache_log_msg("Info: Creating folder for output at", output_path)
+            self._cache_log_msg("Info: Creating folder for output at", output_path)
             os.makedirs(Path(output_path).as_posix())
 
         # Compile file using LaTeX, saving to output_file
         # Command of form: pdflatex [self.temp_folder + "buffer.tex"] -output-directory=[output_dir] -job-name=[output_file_name] -interaction=batchmode
         command: str = "pdflatex " + input_file + " -output-directory=" + output_path.as_posix() + " -job-name=" + output_filename + " -interaction=batchmode"
-        self.cache_log_msg("Info: Compiling PDF using following command:\n      >>>", command)
+        self._cache_log_msg("Info: Compiling PDF using following command:\n      >>>", command)
         os.system(command)
         os.system(command) # Compiling a second time to ensure references are correct.
-        self.cache_log_msg("Info:", output_filename + ".pdf", "should be located at", output_path.as_posix())
+        self._cache_log_msg("Info:", output_filename + ".pdf", "should be located at", output_path.as_posix())
         return
 
 
 if __name__ == "__main__":
-    # Define data for test document
-    generic_section_parameters: dict[str, Any] = {
-        "Section_Title": "Coursework Results", 
-        "Section_Label": "CwA", 
-        "Student_Name": "Jane Doe"
-    }
-
-    provided_dataset_dict: generators.tables.KeyValueTableProperties = {
-        "caption": "Properties of the provided dataset for reference.",
-        "label": "CwA_Provided_Properties",
-        "key_heading": "Property",
-        "value_heading": "Value",
-        "data": {
-            "SNR (Approx.)": "60 dB",
-            "Number of Classes": 5,
-            "Classification Status": "Unlabelled",
-            "Sampling Rate": "25 kHz",
-        }
-    }
-
-    submission_data_dict: generators.tables.DictionaryListTableProperties = {
-        "caption": "Submitted data properties for reference. As outlined in the coursework specification, this should include an Index and Class vector. \
-            If you have labelled every identified pulse, you should expect the number of class entries to match the number of index entries in your submission data.",
-        "label": "CwA_Submitted_Properties",
-        "key_whitelist": ["Name", "Data Type", "Data Shape"],
-        "data": [
-            {
-                "Name": "Index",
-                "Data Type": "\\textless class `numpy.ndarray'\\textgreater",
-                "Data Shape": [1, 2753],
-            },
-            {
-                "Name": "Class",
-                "Data Type": "\\textless class `numpy.ndarray'\\textgreater",
-                "Data Shape": [1, 2753],
-            },
-        ],
-    }
-
-    submission_index_performance_table: generators.tables.KeyValueTableProperties = {
-        "caption": "Index identification performance, reported as precision and recall. In both cases, a value closer to 1.0 is better.",
-        "label": "CwA_Index_Perf",
-        "key_heading": "Metric",
-        "value_heading": "Value",
-        "data": {
-            "Precision": "0.7854",
-            "Recall": "0.8862",
-        }
-    }
-
-    confusion_matrix_dict: generators.plots.ConfusionMatrix = {
-        "caption": """Confusion matrix for the dataset 2 submission file. A good result should have most values sitting along the lead diagonal. 
-                The raw count has been used here instead of percentage to provide you with additional insight.""",
-        "label": "CwA_Confusion_Matrix",
-        "data": [[456,14,1,6,4],[50,419,1,1,14],[3,8,418,5,3],[10,10,209,232,10],[29,157,0,7,276],[456,14,1,6,4]],
-    }
-
-    error_message_test: generators.utilities.ErrorProperties = {
-        "message": """The file was either missing or did not contain the vectors as described in the coursework specification. 
-            Please check both table \\ref{tb:CwA_Submitted_Properties} and your submitted file for more insight into the issue. 
-            Each `.mat' submission file should contain both an `Index' and a `Class' vector. These vector names are cases sensitive!"""
-    }
-
-    # Instantiate a simple test document
-    testBridge = TeXBridge("./docs/example_templates/")
-
-    # Assemble document
-    testBridge.add_template("header.tex")
-    
-    testBridge.add_template("title_page.tex", generic_section_parameters)
-    
-    testBridge.add_template("dataset_general.tex", generic_section_parameters)
-    testBridge.document_buffer = testBridge.parse_generator("Provided_Dataset_Info_Table", generators.tables.key_value_table, provided_dataset_dict)
-    testBridge.document_buffer = testBridge.parse_generator("Submission_Data_Properties_Table", generators.tables.dictionary_list_table, submission_data_dict)
-    
-    testBridge.add_template("dataset_submission.tex", generic_section_parameters)
-    testBridge.document_buffer = testBridge.parse_generator("Submission_Index_Performance_Table", generators.tables.key_value_table, submission_index_performance_table)
-    testBridge.document_buffer = testBridge.parse_generator("Confusion_Matrix", generators.plots.confusion_matrix, confusion_matrix_dict)
-    testBridge.document_buffer = testBridge.parse_generator("Confusion_Matrix_Bad", generators.utilities.error_message, error_message_test)
-    
-    testBridge.add_template("footer.tex")
-
-    # Compile final PDF
-    testBridge.compile()
-
-    # Save log file for debugging
-    testBridge.save_log_cache()
+    pass
