@@ -318,7 +318,103 @@ LaTeX Generators are used by the TeXBridge python class to generate valid LaTeX 
 
 The TeXBridge module includes a number of useful common generators built in, the code for which may be found in the `./generators/` folder.
 
-[TODO]
+### Plots
+
+The plots module provides functions to generate LaTeX plots of data.
+
+> **LaTeX dependency - PGFPlots**
+> This module requires the **pgfplots** library for correct compilation. 
+> 
+> The configuration used during internal testing also imports **colorbrewer** for better plot coloring:
+> ```latex
+> \usepackage{pgfplots}
+> \pgfplotsset{compat=1.18}
+> \usepgfplotslibrary{colorbrewer}
+> \pgfplotsset{
+> 	colormap/PuBu-9
+> }
+> ```
+
+#### Confusion Matrix
+
+The `confusion_matrix(...)` function generates a confusion matrix using a list of lists as data.
+This function uses a parameter dictionary of type `ConfusionMatrixProperties`, structured as follows:
+
+| Parameter        | Description                                                                                                               | Data Type  | Required? |
+|------------------|---------------------------------------------------------------------------------------------------------------------------|------------|-----------|
+| caption          | The caption to show under the plot.                                                                                       | str        | Yes       |
+| label            | The label/reference ID used in LaTeX to point to the plot.                                                                | str        | Yes       |
+| data             | The data for the confusion matrix. Presented as a list of lists, with the inner most list forming the rows of the matrix. | list[list] | Yes       |
+| axis_tick_labels | Headings used for both the x- and y-axis ticks (since confusion matrices should match).                                   | list       | No        |
+| x_axis_label     | Label for the x-axis of the plot (defaults to 'Predicted Class').                                                         | str        | No        |
+| y_axis_label     | Label for the y-axis of the plot (defaults to 'Actual Class').                                                            | str        | No        |
+
+### Tables
+
+The tables module provides functions to generate LaTeX tables from data.
+
+> **LaTeX recommendation**
+> The configuration used during internal testing uses **booktabs** and **caption** for better table rendering:
+> ```latex
+> \usepackage{booktabs} % Enhances the quality of tables
+> \usepackage[font=small,labelfont=bf]{caption} % Caption font size and bold control.
+> ```
+
+#### Key-Value Table
+
+The `key_value_table(...)` function generates a two column table using a dictionary for the data. The key forms the first column, while the values form the second.
+This function uses a parameter dictionary of type `KeyValueTableProperties`, structured as follows:
+
+| Parameter        | Description                                                                                  | Data Type  | Required? |
+|------------------|----------------------------------------------------------------------------------------------|------------|-----------|
+| caption          | The caption to show with the table.                                                          | str        | Yes       |
+| label            | The label/reference ID used in LaTeX to point to the table.                                  | str        | Yes       |
+| data             | The data to be shown in the table. Keys form the first column, while values form the second. | dict       | Yes       |
+| key_heading      | Heading used for the first column of the table (defaults to 'Key').                          | str        | No        |
+| value_heading    | Heading used for the second column of the table (defaults to 'value').                       | str        | No        |
+
+#### Dictionary-List Table
+
+The `dictionary_list_table(...)` function generates a multi-column table using a list of dictionaries. 
+Each dictionary forms a row in the table and may be whitelisted to only plot specific key entries.
+This function uses a parameter dictionary of type `DictionaryListTableProperties`, structured as follows:
+
+| Parameter        | Description                                                                                  | Data Type  | Required? |
+|------------------|----------------------------------------------------------------------------------------------|------------|-----------|
+| caption          | The caption to show with the table.                                                          | str        | Yes       |
+| label            | The label/reference ID used in LaTeX to point to the table.                                  | str        | Yes       |
+| data             | The data to be shown in the table. Keys form the first column, while values form the second. | list[dict] | Yes       |
+| key_heading      | Heading used for the first column of the table (defaults to 'Key').                          | str        | No        |
+| value_heading    | Heading used for the second column of the table (defaults to 'value').                       | str        | No        |
+
+### Utilities
+
+The utilities module provides functions to help with manipulating generator placeholders.
+
+> **LaTeX Dependency**
+> This module requires the **xcolor** library for correct compilation.
+
+#### Blank
+
+The `blank({})` generator that returns a blank string, to enable removal of unused generator placeholders. This function must be passed a blank dictionary to meet the generator function design requirements.
+
+#### Replace
+
+The `replace(...)` generator that performs a simple direct replacement operation on the generator placeholder.
+This function uses a parameter dictionary of type `ReplacementProperties`, structured as follows:
+
+| Parameter        | Description                                                                                  | Data Type  | Required? |
+|------------------|----------------------------------------------------------------------------------------------|------------|-----------|
+| text             | The string used to replace the generator placeholder.                                        | str        | Yes       |
+
+#### Error Message
+
+The `error_message(...)` generator generates a simple error message format that can be rendered into the LaTeX document for viewing.
+This function uses a parameter dictionary of type `ErrorProperties`, structured as follows:
+
+| Parameter        | Description                                                                                  | Data Type  | Required? |
+|------------------|----------------------------------------------------------------------------------------------|------------|-----------|
+| message          | The error message you wish to include in the document. It will be prepended with 'ERROR: '.  | str        | Yes       |
 
 ## Making Custom Generators
 
@@ -329,6 +425,22 @@ If you require generation of a LeTeX element not currently supported, you may ne
 - Typesetting the properties dictionary is advised for later ease of development and use.
 
 The built-in generators found in `./generators/` may be used as reference when building your own generator functions.
+
+# Contributing
+
+If there is some feature that you feel is missing and wish to contribute to this project, then you are welcome to do so, however we ask that you follow a process to help us ensure that the live master branch is stable and ready for use in peoples projects. 
+
+## Contributing Code
+
+We use a feature branch approach for all new features. This process is as follows:
+1. Create a local feature branch (with suitable name), and add your feature code accordingly.
+2. Update the documentation to fully document the feature. For example, if you create a new generator function, be sure to add it to the documentation above in this readme.
+3. Publish the branch to this git repository.
+4. Create a pull request and assign it to the maintainer of this project - (currently jeghc20) providing any further information in the pull request as necessary. Be sure to link any associated issues, labels, or milestones.
+
+## Reporting Issues
+
+[TODO]: UPDATE TO OUTLINE ISSUE REPORTING PROCESS
 
 ---
 
@@ -345,19 +457,3 @@ The following section outlines the recommended workflow when using Tex-Pipe to c
 3. Go through the template file, identifying any text entries that need to be parameterized, and replacing them with a `<Suitable_Parameter_Name>`. This name should not include any spaces, and will be the key used in the replacement dictionary by the TeX-Pipe class. As before, we recommend adding a comment block to the top of the template to document each parameter used and it's intended use within the document.
 
 4. Break the target template file into logical pieces, placing these into the `templates/` folder. Think carefully about which sections you may want to repeat within the document multiple times, or which elements may move around in the final layout - this will help you identify good piece separation. Each template piece can be imported into the final document as many times as required. At the very least, we recommend a `templates/header.tex` file that contains all LaTeX header information, up-to and including the `/begin{document}` line. We also recommend that you have a `templates/footer.tex` which includes any closing commands that you want to ensure are at the end of your document, along with the `/end{document}` line.
-
-# Contributing
-
-If there is some feature that you feel is missing and wish to contribute to this project, then you are most welcome to do so, however we ask that you follow a process to help us ensure that the live master branch is always ready for use. 
-
-## Reporting Issues
-
-[UPDATE TO OUTLINE ISSUE REPORTING PROCESS]
-
-## Contributing Code
-
-We use a feature branch approach for all new features. This process is as follows:
-1. Create a local feature branch (with suitable name), and add your feature code accordingly.
-2. Update the documentation to fully document the feature. For example, if you create a new Complex Element, be sure to add it to the documentation above in this readme.
-3. Publish the branch to this git repository.
-4. Create a pull request and assign it to the maintainer of this project - (currently jeghc20) providing any further information in the pull request as necessary. Be sure to link any associated issues, labels, or milestones.

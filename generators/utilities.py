@@ -9,10 +9,10 @@
 #       - Error Message: A generator that creates a formatted error message to place into the document buffer.
 #
 #   Contributors:   Dr J. G-H-Cater
-#   Version:        1.1.22102023
+#   Version:        1.1.2023-11-04
 #
 #   Dependencies:  
-#       
+#       - xcolor (LaTeX)
 #
 #   ToDo:
 #       - Write some form of auto-test for the generator functions that could be added to github pre-receive hooks.

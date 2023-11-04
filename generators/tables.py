@@ -9,10 +9,11 @@
 #           in the table. Keys form the columns and may be filtered.
 #
 #   Contributors:   Dr J. G-H-Cater
-#   Version:        1.1.22102023
+#   Version:        1.1.2023-11-04
 #
 #   Dependencies:  
-#       
+#       - booktabs (LaTeX)
+#       - caption (LaTeX)
 #
 #   ToDo:
 #       - Write some form of auto-test for the table functions that could be added to github pre-receive hooks.
@@ -70,7 +71,7 @@ def key_value_table(key_value_properties: KeyValueTableProperties) -> str:
     content = (
         "\\begin{table} [h]\n"
         "\t\\caption{\n\t\t%(caption)s\n\t}\n"
-        "\t\\label{tb:%(label)s}\n"
+        "\t\\label{%(label)s}\n"
         "\t\\centering\n"
         "\t\\begin{tabular}{lc}\n"
         "\t\t\\toprule\n"
@@ -145,7 +146,7 @@ def dictionary_list_table(dictionary_list_table_properties: DictionaryListTableP
     content = (
         "\\begin{table} [h]\n"
         "\t\\caption{\n\t\t%(caption)s\n\t}\n"
-        "\t\\label{tb:%(label)s}\n"
+        "\t\\label{%(label)s}\n"
         "\t\\centering\n"
         "\t\\begin{tabular}{" + "c"*len(key_whitelist) + "}\n"
         "\t\t\\toprule\n"
