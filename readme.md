@@ -74,8 +74,8 @@ The order that templates are imported and parsed is therefore critical if you in
 For example, if we had a template named `chapter.tex` that uses a replacement placeholder, `<SectionTitle>`, to change the title of the section and a generator placeholder, `<<MyTable>>`, to add a table, we could use this snippet twice to create two different sections as follows:
 
 ```python
-from TeXBridge import *
-from generators import tables
+from TeXBridge.TeXBridge import *
+from TeXBridge.generators import tables
 
 # Define the data we will use in our two table example
 # Note, the generator parser will enforce use of TypedDict types for type safety
@@ -322,7 +322,13 @@ The TeXBridge module includes a number of useful common generators built in, the
 
 ## Making Custom Generators
 
-[TODO]
+If you require generation of a LeTeX element not currently supported, you may need to build your own custom generator function. This function must meet a small set of criteria to play nicely with TeXBridge:
+- The generator should **receive a single argument** in the form of **a properties dictionary** (of type TypedDict or child of TypedDict). This properties dictionary should use a key:value pairing to help set all properties for the generated LaTeX element.
+- The generator must **return a single string of valid LaTeX syntax**. This syntax may include additional placeholders for later processing if you so desire.
+- The generator function should be **stand-alone** and not refer to the TeXBridge class in any way. 
+- Typesetting the properties dictionary is advised for later ease of development and use.
+
+The built-in generators found in `./generators/` may be used as reference when building your own generator functions.
 
 ---
 
