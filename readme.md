@@ -30,7 +30,7 @@ The code will simply attempt to replace any placeholders found within the LaTeX 
 - In **generator replacement**, a custom python function may be used alongside a data dictionary to generate more complex LaTeX elements. 
 While you can [create your own generator function](#making-custom-generators), TeXBridge includes a handful of useful generator functions to get you started. 
 
-The simple replacement parse may be performed manually or automatically as each template is loaded, while complex replacement must always be called manually after a template has been imported into the document buffer.
+The simple replacement parse may be performed manually or automatically as each template is loaded, while generator replacement must always be called manually after a template has been imported into the document buffer.
 
 The general elements that form a TeXBridge project pipeline are shown below, as follows:
 
@@ -47,7 +47,7 @@ The standard workflow is therefore made of several key steps:
 1. Export the buffer as either a `.TeX` file or compiled `.PDF` file using `TeXBridge.save_buffer(...)` or `TeXBridge.compile(...)` respectively.
 
 > **Note - Custom Generators:**
-> You may choose to [build custom generator functions](#making-custom-generators) if the [built-in generators](#generators) are insufficient. These functions can then be passed to the complex parser for consumption.
+> You may choose to [build custom generator functions](#making-custom-generators) if the [built-in generators](#generators) are insufficient. These functions can then be passed to the generator parser for consumption.
 
 ## Example Project
 
@@ -124,7 +124,7 @@ The header template should usually include all elements up-to and including the 
 
 Once you have constructed your templates and any additional generator functions, you may then use the TeXBridge class to construct your document. This process will be somewhat specific to your use case, however below is an example flowchart that may be used for standard document creation.
 
-![Python workflow for TeXBridge, showing how the add_template(), parse_complex() and compile() functions may be used with other external files and data to construct a PDF file.](./docs/IntendedClassUsage.png)
+![Python workflow for TeXBridge, showing how the add_template(), parse_generator() and compile() functions may be used with other external files and data to construct a PDF file.](./docs/IntendedClassUsage.png)
 
 ## The TeXBridge Class
 
@@ -159,6 +159,8 @@ _log_cache: str = ""    # A buffer for all debug messages, used to generate cras
 ```
 
 ## TeXBridge Methods
+
+TeXBridge has a range of methods, largely used to form the document buffer and output generated files.
 
 ### Template Methods
 
@@ -250,6 +252,8 @@ TeXBridge._save_log_cache(filename: str | None = None) -> None
 
 # Installation
 
+TeXBridge is currently configured as a Git submodule for easy addition into other projects. This section describes the alternative approach therefore required to include it in your existing Git projects.
+
 ## Adding to an existing project
 
 We recommend that you add TeXBridge to existing projects using the [Git Submodules feature](https://git-scm.com/book/en/v2/Git-Tools-Submodules). To do this, start a Git terminal in the project you wish to install TeXBridge into, and run the following command:
@@ -306,9 +310,13 @@ from TeXBridge.generators import tables
 
 The default TeXBridge class has no python dependencies, however some of the generator functions require specific LaTeX libraries. These are described in the [Build-In Generators](#built-in-generators) section.
 
-# Complex Generators
+# LaTeX Generator Functions
+
+LaTeX Generators are used by the TeXBridge python class to generate valid LaTeX syntax of complex elements, such as plots and tables. While these elements could be created as a raw string and then inserted into the document using simple replacement parsing, the generators help handle the heavy lifting, accelerating the development of document automation. Each generator is expected to take a single dictionary as an argument, and returns a string of valid multi-line LaTeX syntax.
 
 ## Built-In Generators
+
+The TeXBridge module includes a number of useful common generators built in, the code for which may be found in the `./generators/` folder.
 
 [TODO]
 
@@ -326,7 +334,7 @@ The following section outlines the recommended workflow when using Tex-Pipe to c
 
 1. Design a target template TeX file using a standard LaTeX editor. This may be placed in `templates/target/`. Ensure that all elements appear how you would like them to, using demo data and values.
 
-2. Identify any complex elements that you may wish the TeX-Pipe class to generate. See the [full list of complex elements](#Complex-Elements) for reference. Remove these elements, replacing them with unique `<<Complex_Element_ID>>` placeholders. We recommend making note of each complex element placeholder ID and it's purpose in a comment block at the top of the template file.
+2. Identify any complex elements that you may wish the TeX-Pipe class to generate. See the [full list of generator elements](#latex-generator-functions) for reference. Remove these elements, replacing them with unique `<<Complex_Element_ID>>` placeholders. We recommend making note of each complex element placeholder ID and it's purpose in a comment block at the top of the template file.
 
 3. Go through the template file, identifying any text entries that need to be parameterized, and replacing them with a `<Suitable_Parameter_Name>`. This name should not include any spaces, and will be the key used in the replacement dictionary by the TeX-Pipe class. As before, we recommend adding a comment block to the top of the template to document each parameter used and it's intended use within the document.
 
