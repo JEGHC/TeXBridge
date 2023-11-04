@@ -13,6 +13,10 @@
     - [TeXBridge Methods](#texbridge-methods)
 - [Installation](#installation)
     - [Requirements](#requirements)
+- [LaTeX Generator Functions](#latex-generator-functions)
+    - [Built-in Generators](#built-in-generators)
+    - [Making Custom Generators](#making-custom-generators)
+- [Contributing to TeXBridge](#contributing-to-texbridge)
 
 # Summary
 
@@ -426,7 +430,7 @@ If you require generation of a LeTeX element not currently supported, you may ne
 
 The built-in generators found in `./generators/` may be used as reference when building your own generator functions.
 
-# Contributing
+# Contributing to TeXBridge
 
 If there is some feature that you feel is missing and wish to contribute to this project, then you are welcome to do so, however we ask that you follow a process to help us ensure that the live master branch is stable and ready for use in peoples projects. 
 
