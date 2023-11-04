@@ -73,7 +73,7 @@ submission_index_performance_table: generators.tables.KeyValueTableProperties = 
     }
 }
 
-confusion_matrix_dict: generators.plots.ConfusionMatrix = {
+confusion_matrix_dict: generators.plots.ConfusionMatrixProperties = {
     "caption": """Confusion matrix for the dataset 2 submission file. A good result should have most values sitting along the lead diagonal. 
             The raw count has been used here instead of percentage to provide you with additional insight.""",
     "label": "CwA_Confusion_Matrix",
