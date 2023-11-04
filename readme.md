@@ -248,31 +248,63 @@ TeXBridge._cache_log_msg(*message) -> None
 TeXBridge._save_log_cache(filename: str | None = None) -> None
 ```
 
----
-
 # Installation
 
-[TODO]
+## Adding to an existing project
 
-We recommend that you add TeXBridge to existing projects using the [Git Submodules feature](https://git-scm.com/book/en/v2/Git-Tools-Submodules).
+We recommend that you add TeXBridge to existing projects using the [Git Submodules feature](https://git-scm.com/book/en/v2/Git-Tools-Submodules). To do this, start a Git terminal in the project you wish to install TeXBridge into, and run the following command:
+
+```bash
+git submodule add https://github.bath.ac.uk/jeghc20/TeXBridge
+git commit -am 'Add TeXBridge module'
+git push origin master
+```
+
+Anyone who pulls this change into their local repository will have to use the `--recurse-submodules` command, as follows:
+
+```bash
+git pull --recurse-submodules
+```
+
+### Cloning a project that uses the TeXBridge Submodule
+
+When cloning a project that includes the TeXBridge submodule into a new local repository, you must remember to also **initialise the submodule**. This is done using the following commands:
+
+```bash
+git submodule init
+git submodule update
+```
+
+Alternatively, you could clone the project using the `--recurse-submodules` argument, for example:
+
+```bash
+git clone --recurse-submodules https://github.com/exampleUser/exampleProject
+```
+
+### Updating TeXBridge Module in a Project
+
+If you wish to update to a later release of TeXBridge within a project, simply use the following command within the project directory:
+
+```bash
+git submodule update --remote TeXBridge
+```
+
+## Importing the TeXBridge Class and Generators
+
+Once TeXBridge is installed, you will need to import the elements you wish to use. Here are several examples:
+
+```python
+# Import everything
+import TeXBridge.TeXBridge as TeXBridge
+from TeXBridge import generators
+
+# Import a specific generator group
+from TeXBridge.generators import tables
+```
 
 ## Requirements
 
-[TODO]
-
-# Recommended Workflow (move to template folder)
-
-The following section outlines the recommended workflow when using Tex-Pipe to create documents.
-
-## Template Creation
-
-1. Design a target template TeX file using a standard LaTeX editor. This may be placed in `templates/target/`. Ensure that all elements appear how you would like them to, using demo data and values.
-
-3. Identify any complex elements that you may wish the TeX-Pipe class to generate. See the [full list of complex elements](#Complex-Elements) for reference. Remove these elements, replacing them with unique `<<Complex_Element_ID>>` placeholders. We recommend making note of each complex element placeholder ID and it's purpose in a comment block at the top of the template file.
-
-4. Go through the template file, identifying any text entries that need to be parameterized, and replacing them with a `<Suitable_Parameter_Name>`. This name should not include any spaces, and will be the key used in the replacement dictionary by the TeX-Pipe class. As before, we recommend adding a comment block to the top of the template to document each parameter used and it's intended use within the document.
-
-2. Break the target template file into logical pieces, placing these into the `templates/` folder. Think carefully about which sections you may want to repeat within the document multiple times, or which elements may move around in the final layout - this will help you identify good piece separation. Each template piece can be imported into the final document as many times as required. At the very least, we recommend a `templates/header.tex` file that contains all LaTeX header information, up-to and including the `/begin{document}` line. We also recommend that you have a `templates/footer.tex` which includes any closing commands that you want to ensure are at the end of your document, along with the `/end{document}` line.
+The default TeXBridge class has no python dependencies, however some of the generator functions require specific LaTeX libraries. These are described in the [Build-In Generators](#built-in-generators) section.
 
 # Complex Generators
 
@@ -283,6 +315,22 @@ The following section outlines the recommended workflow when using Tex-Pipe to c
 ## Making Custom Generators
 
 [TODO]
+
+---
+
+# Recommended Workflow (move to template folder)
+
+The following section outlines the recommended workflow when using Tex-Pipe to create documents.
+
+## Template Creation
+
+1. Design a target template TeX file using a standard LaTeX editor. This may be placed in `templates/target/`. Ensure that all elements appear how you would like them to, using demo data and values.
+
+2. Identify any complex elements that you may wish the TeX-Pipe class to generate. See the [full list of complex elements](#Complex-Elements) for reference. Remove these elements, replacing them with unique `<<Complex_Element_ID>>` placeholders. We recommend making note of each complex element placeholder ID and it's purpose in a comment block at the top of the template file.
+
+3. Go through the template file, identifying any text entries that need to be parameterized, and replacing them with a `<Suitable_Parameter_Name>`. This name should not include any spaces, and will be the key used in the replacement dictionary by the TeX-Pipe class. As before, we recommend adding a comment block to the top of the template to document each parameter used and it's intended use within the document.
+
+4. Break the target template file into logical pieces, placing these into the `templates/` folder. Think carefully about which sections you may want to repeat within the document multiple times, or which elements may move around in the final layout - this will help you identify good piece separation. Each template piece can be imported into the final document as many times as required. At the very least, we recommend a `templates/header.tex` file that contains all LaTeX header information, up-to and including the `/begin{document}` line. We also recommend that you have a `templates/footer.tex` which includes any closing commands that you want to ensure are at the end of your document, along with the `/end{document}` line.
 
 # Contributing
 
