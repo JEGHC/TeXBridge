@@ -10,10 +10,6 @@
 #
 #   ToDo:
 #       - Add DocStrings and DocTest to all functions
-#       - Either:
-#           - Add Generator Header functions to ensure that the correct LaTeX libraries are placed in the header.
-#           - Or add dependencies to readme to ensure that people know what needs to be in their header file.
-#           - If latter - maybe make a generator that puts all dependencies in for lazy use.
 ################################################################################################################################
 
 from pathlib import Path
