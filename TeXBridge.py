@@ -4,16 +4,12 @@
 #   Description:    
 #
 #   Contributors:   Dr J. G-H-Cater
-#   Version:        1.1.2023-11-04
+#   Version:        1.1.2023-11-05
 #
 #   Dependencies:   
 #
 #   ToDo:
 #       - Add DocStrings and DocTest to all functions
-#       - Either:
-#           - Add Generator Header functions to ensure that the correct LaTeX libraries are placed in the header.
-#           - Or add dependencies to readme to ensure that people know what needs to be in their header file.
-#           - If latter - maybe make a generator that puts all dependencies in for lazy use.
 ################################################################################################################################
 
 from pathlib import Path
@@ -118,6 +114,16 @@ class TeXBridge:
         
 
     def add_template(self, template_name: str, replacement_dict: dict[str, Any] = {}, auto_parse: bool = True) -> None:
+        """ Adds the contents of a template '.tex' file into the document buffer. Will apply a replacement parse using the replacement dictionary if auto_parse is set to true.
+
+        Args:
+            template_name (str): The name of the template file (located in the template folder)
+            replacement_dict (dict[str, Any], optional): A dictionary formed of placeholder IDs as keys (without angular brackets) and replacement text as values. Defaults to {}.
+            auto_parse (bool, optional): Whether to apply the replacement dictionary after loading the template file into the document buffer. Defaults to True.
+
+        Raises:
+            TeXBridgePathError: An error raised if the template file is not found for any reason.
+        """
         # Check if template of given name exists in template_folder.
         if not Path(self.template_folder + template_name).exists():
             # If not... save document buffer to file 
@@ -144,6 +150,18 @@ class TeXBridge:
 
 
     def parse_replacement(self, replacement_dictionary: dict, buffer: str | None = None) -> str:
+        """ Takes a dictionary of placeholders as keys and replacement text as values and replaces all matched placeholders in the document buffer.
+
+        This function will operate directly upon the internal document_buffer, unless an alternative buffer is passed. 
+        In such cases, it will instead return the parsed buffer as a string, leaving the internal document buffer alone.
+
+        Args:
+            replacement_dictionary (dict): A dictionary formed of placeholder IDs as keys (without angular brackets) and replacement text as values.
+            buffer (str | None, optional): An optional buffer that, if passed, will be operated on instead of the inbuilt self.document_buffer. Defaults to operating on the classes internal document_buffer.
+
+        Returns:
+            str: The document buffer with the placeholders replaced with the content of the replacement dictionary wherever placeholder IDs match a key in the replacement dictionary.
+        """
         # Defaults to work on self.document_buffer unless told otherwise
         if buffer is None:
             buffer = self.document_buffer
@@ -173,6 +191,20 @@ class TeXBridge:
 
 
     def parse_generator(self, placeholder: str, generator_function: Callable, generator_properties_dictionary: TypedDict, buffer: str | None = None) -> str:
+        """ Takes a placeholder, generator function, and generator properties, and uses the function to generate LaTeX content that will replace the placeholder in the document buffer.
+
+        This function will operate directly upon the internal document_buffer, unless an alternative buffer is passed. 
+        In such cases, it will instead return the parsed buffer as a string, leaving the internal document buffer alone.
+
+        Args:
+            placeholder (str): The placeholder to replace (without angular brackets).
+            generator_function (Callable): The generator function to use when forming the LaTeX content for replacement.
+            generator_properties_dictionary (TypedDict): The properties dictionary that is passed to the generator function to configure the generated content.
+            buffer (str | None, optional): An optional buffer that, if passed, will be operated on instead of the inbuilt self.document_buffer. Defaults to operating on the classes internal document_buffer.
+
+        Returns:
+            str: The document buffer with the passed placeholder replaced with generated LaTeX content.
+        """
         # Defaults to work on self.document_buffer unless told otherwise
         if buffer is None:
             buffer = self.document_buffer
@@ -195,6 +227,11 @@ class TeXBridge:
 
 
     def save_buffer(self, tex_file_name: str | None = None) -> None:
+        """ Saves the document buffer as a raw '.tex' file.
+
+        Args:
+            tex_file_name (str | None, optional): The '.tex' filename and location to be saved to. Defaults to 'self.temp_folder/buffer.tex'.
+        """
         # Default saving to temp_folder/buffer.tex
         if tex_file_name is None:
             tex_file_name = self._temp_folder + "buffer.tex"
@@ -208,6 +245,11 @@ class TeXBridge:
     
 
     def compile(self, output_file: str | None = None) -> None:
+        """ Compiles the document buffer into a rendered PDF file.
+
+        Args:
+            output_file (str | None, optional): The file location that the PDF file will be saved to. Defaults to 'self.temp_folder/output.pdf'.
+        """
         # Default saving to temp_folder/output.pdf
         if output_file is None:
             output_file = self._temp_folder + "output.pdf"
