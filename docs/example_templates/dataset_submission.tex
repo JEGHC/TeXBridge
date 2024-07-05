@@ -1,0 +1,41 @@
+% ==== datasetSubmission.tex =================================================================================
+% The following comments are for reference, and not required by TeXBridge.
+%
+% Placeholders:
+%   N/A
+%
+% Generator Placeholders:
+%   - Submission_Index_Performance_Table
+%   - Confusion_Matrix
+%   - Confusion_Matrix
+
+\subsection{Submission Performance}
+
+Another example of a key-value table, with different header titles. 
+If you look at the template (example-templates/datasetSubmission.tex) you will notice that this element is literally just a placeholder that is replaced with a complex generator.
+
+<<Submission_Index_Performance_Table>>
+
+\subsubsection{Confusion Matrix}
+
+The confusion matrix generator is designed to take a list of lists (Data of the form: [[Row 1 Data],[Row 2 Data],...]) and plot a confusion matrix.
+
+<<Confusion_Matrix>>
+
+\clearpage
+
+\subsubsection{Error Generator}
+
+Sometimes you may want to display an error message instead of the intended element. The complex error generator may be used to achieve this, as shown below.
+
+<<Confusion_Matrix_Bad>>
+
+\subsubsection{Repetition}
+
+It is worth noting that all identically named placeholders will be replaced at the same time. For example, we can repeat the error message above by replicating the placeholder:
+
+<<Confusion_Matrix_Bad>>
+
+<<Confusion_Matrix_Bad>>
+
+Try to avoid putting placeholders in comments within the LaTeX template - TeXBridge will happily replace these too and it may result in unintended output due to generated line-breaks.
