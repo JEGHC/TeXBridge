@@ -203,43 +203,43 @@ class TeXBridge:
         return replacement_found or generator_found
 
 
-    def get_replacement_placeholders(self) -> set:
+    def get_replacement_placeholders(self) -> set[str]:
         """
-            Retrieve all replacement placeholders from the document buffer.
+        Retrieve all replacement placeholders from the document buffer.
 
-            This method searches the `document_buffer` for replacement placeholders using the `<PLACEHOLDER>` 
-            syntax. It returns a set of all unique placeholders found. The regex pattern used ensures that 
-            placeholders are identified by the `<PLACEHOLDER>` format, avoiding overlap with any potential 
-            generator markers.
+        This method searches the `document_buffer` for replacement placeholders using the `<PLACEHOLDER>` 
+        syntax. It returns a set of all unique placeholders found. The regex pattern used ensures that 
+        placeholders are identified by the `<PLACEHOLDER>` format, avoiding overlap with any potential 
+        generator markers.
 
-            Returns:
-                set: A set (or empty set) of unique replacement placeholders found in the `document_buffer`.
+        Returns:
+            set[str]: A set (or empty set) of unique replacement placeholders found in the `document_buffer`.
 
-            Examples:
-                >>> bridge = TeXBridge()
-                >>> bridge.document_buffer = "This is a <placeholder1>, <placeholder2> and <<generator1>> example."
-                >>> bridge.get_replacement_placeholders()
-                {'placeholder1', 'placeholder2'}
+        Examples:
+            >>> bridge = TeXBridge()
+            >>> bridge.document_buffer = "This is a <placeholder1>, <placeholder2> and <<generator1>> example."
+            >>> bridge.get_replacement_placeholders()
+            {'placeholder1', 'placeholder2'}
         """
         replacement_exp = re.compile(r"(?<=[^<]<)[\w\s]*(?=>[^>])")
         return set(replacement_exp.findall(self.document_buffer))
     
-    def get_generator_placeholders(self) -> set:
+    def get_generator_placeholders(self) -> set[str]:
         """
-            Retrieve all generator placeholders from the document buffer.
+        Retrieve all generator placeholders from the document buffer.
 
-            This method searches the `document_buffer` for generator placeholders using the `<<GENERATOR>>` 
-            syntax. It returns a set of all unique generator placeholders found. The regex pattern used 
-            ensures that generator placeholders are identified by the `<<GENERATOR>>` format.
+        This method searches the `document_buffer` for generator placeholders using the `<<GENERATOR>>` 
+        syntax. It returns a set of all unique generator placeholders found. The regex pattern used 
+        ensures that generator placeholders are identified by the `<<GENERATOR>>` format.
 
-            Returns:
-                set: A set of unique generator placeholders found in the `document_buffer`.
+        Returns:
+            set[str]: A set of unique generator placeholders found in the `document_buffer`.
 
-            Examples:
-                >>> bridge = TeXBridge()
-                >>> bridge.document_buffer = "This is a <placeholder1>, <<generator1>> and <<generator2>> example."
-                >>> bridge.get_generator_placeholders()
-                {'generator1', 'generator2'}
+        Examples:
+            >>> bridge = TeXBridge()
+            >>> bridge.document_buffer = "This is a <placeholder1>, <<generator1>> and <<generator2>> example."
+            >>> bridge.get_generator_placeholders()
+            {'generator1', 'generator2'}
         """
         generator_exp = re.compile(r"(?<=<<)[\w\s]*(?=>>)")
         return set(generator_exp.findall(self.document_buffer))
