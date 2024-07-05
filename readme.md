@@ -275,7 +275,7 @@ This method checks if there are any placeholders in the document buffer.
 #### .get_replacement_placeholders()
 
 ```python
-TeXBridge.get_replacement_placeholders() -> list[str]
+TeXBridge.get_replacement_placeholders() -> set[str]
 ```
 
 This method retrieves all replacement placeholders from the document buffer.
@@ -285,7 +285,7 @@ This method retrieves all replacement placeholders from the document buffer.
 #### .get_generator_placeholders()
 
 ```python
-TeXBridge.get_generator_placeholders() -> list[str]
+TeXBridge.get_generator_placeholders() -> set[str]
 ```
 This method retrieves all generator placeholders from the document buffer.
 
