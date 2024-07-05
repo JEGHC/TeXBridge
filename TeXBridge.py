@@ -11,7 +11,7 @@
 #   Dependencies:   pathlib, typing, re, os
 #
 #   ToDo:
-#       - Add DocStrings and DocTest to all functions
+#       - Add DocTest to all functions
 ################################################################################################################################
 
 from pathlib import Path
