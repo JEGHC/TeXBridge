@@ -254,6 +254,43 @@ TeXBridge._cache_log_msg(*message) -> None
 TeXBridge._save_log_cache(filename: str | None = None) -> None
 ```
 
+### Placeholder Methods
+The placeholder methods are used to identify and manage placeholders within the document buffer.
+
+#### .has_placeholders()
+
+```python
+TeXBridge.has_placeholders(include_generators: bool = True, include_replacement: bool = True) -> bool
+```
+
+This method checks if there are any placeholders in the document buffer. 
+
+| Argument | Function | 
+| --- | --- | 
+| include_generators | Enables detection of generator tags (default true). |
+| include_replacement | Enables detection of replacement tags (default true). |
+
+**Returns:** `True` if placeholders are found in the buffer, `False` otherwise. 
+
+#### .get_replacement_placeholders()
+
+```python
+TeXBridge.get_replacement_placeholders() -> list[str]
+```
+
+This method retrieves all replacement placeholders from the document buffer.
+
+**Returns:** A set of strings representing all replacement placeholders found in the buffer.
+
+#### .get_generator_placeholders()
+
+```python
+TeXBridge.get_generator_placeholders() -> list[str]
+```
+This method retrieves all generator placeholders from the document buffer.
+
+**Returns:** A set of strings representing all generator placeholders found in the buffer.
+
 # Installation
 
 TeXBridge is currently configured as a Git submodule for easy addition into other projects. This section describes the alternative approach therefore required to include it in your existing Git projects.
