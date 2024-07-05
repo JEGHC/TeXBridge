@@ -16,7 +16,7 @@
 
 from pathlib import Path
 from typing import Any, Callable, TypedDict
-from re import findall
+import re
 import os
 
 # === Functional Toolkit =======================================================================================================
@@ -180,6 +180,29 @@ class TeXBridge:
             self.document_buffer += temp_buffer
 
 
+    def has_placeholders(self, include_generators: bool = True, include_replacement: bool = True) -> bool:
+        """ Check if the document buffer contains placeholders or generators.
+
+        This method searches the `document_buffer` for specific patterns to determine if there are any placeholders 
+        or generator markers that need to be addressed. Placeholders are identified by the `<PLACEHOLDER>` syntax,
+        and generator markers are identified by the `<<GENERATOR>>` syntax.
+
+        Args:
+            include_generators (bool, optional): If True, the method will check for generator markers in the `document_buffer`. Defaults to True.
+            include_replacement (bool, optional): If True, the method will check for placeholder markers in the `document_buffer`. Defaults to True.
+
+        Returns:
+            bool: Returns `True` if any placeholders or generator markers are found based on the specified flags; otherwise, returns `False`.
+        """
+        replacement_exp = re.compile(r"(?<!<)<[\w\s]*>(?!>)")
+        generator_exp = re.compile(r"<<[\w\s]*>>")
+
+        replacement_found = include_replacement and (replacement_exp.search(self.document_buffer) is not None)
+        generator_found = include_generators and (generator_exp.search(self.document_buffer) is not None)
+
+        return replacement_found or generator_found
+
+
     def parse_replacement(self, replacement_dictionary: dict, buffer: str | None = None) -> str:
         """ Takes a dictionary of placeholders as keys and replacement text as values and replaces all matched placeholders in the document buffer.
 
@@ -203,7 +226,7 @@ class TeXBridge:
         # Search buffer for placeholders denoted with "<XXX>" syntax.
         # Converts to sets to remove duplicate entries
         # Regex: Searches for <XXX> pattern, while excluding <<XXX>> patterns
-        placeholders = set(findall(r"(?<!<)<[\w\s]*>(?!>)", buffer))
+        placeholders = set(re.findall(r"(?<!<)<[\w\s]*>(?!>)", buffer))
 
         # Step through each placeholder and replace using the replacement dictionary where available
         for placeholder in placeholders:
